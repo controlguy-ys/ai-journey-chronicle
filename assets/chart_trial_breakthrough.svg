@@ -1,40 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="tb-title tb-desc">
-  <title id="tb-title">DeepSeek-V4.1-Flash (748.5B) 추론 처리량 단계별 돌파</title>
-  <desc id="tb-desc">QB2-Node 4x Blackhole P300c에서 DeepSeek-V4.1-Flash 748.5B MoE 모델의 디코드 속도가 0.92 tok/s 스핀 경합 실패와 3.49 tok/s CPU 기준선에서 116.66 avg / 153.43 peak tok/s Virtual 1-GPU TP=4까지 진화한 실측 차트.</desc>
+  <title id="tb-title">DeepSeek-V4.1-Flash (748.5B) Inference Throughput Progression</title>
+  <desc id="tb-desc">Measured decode speed progression of DeepSeek-V4.1-Flash 748.5B MoE on QB2-Node (4x Blackhole P300c), from a 0.92 tok/s spin-contention failure and 3.49 tok/s CPU baseline to 116.66 avg / 153.43 peak tok/s on Virtual 1-GPU symmetric TP=4.</desc>
   <style>
-    .t-head { font: 700 20px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; letter-spacing: -0.02em; }
-    .t-sub  { font: 400 13px/1.4 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .t-lbl  { font: 500 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-lbl-b{ font: 700 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-note { font: 400 11.5px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
-    .t-note-a { font: 600 11.5px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
-    .t-val  { font: 700 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; font-variant-numeric: tabular-nums; }
-    .t-val-a{ font: 700 13.5px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
-    .t-val-f{ font: 700 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #B8421E; font-variant-numeric: tabular-nums; }
-    .t-axis { font: 500 12px/1.2 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
-    .t-leg  { font: 500 12px/1.2 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .grid   { stroke: #D5DDE6; stroke-width: 1; }
-    .axis   { stroke: #94A3B8; stroke-width: 1; }
-    .stem   { stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 3 3; }
-    .stem-a { stroke: #1A56DB; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .t-head   { font: 700 20px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; letter-spacing: -0.02em; }
+    .t-sub    { font: 400 13px/1.4 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; }
+    .t-lbl    { font: 500 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; }
+    .t-lbl-b  { font: 700 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; }
+    .t-note   { font: 400 11.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
+    .t-note-a { font: 600 11.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
+    .t-val    { font: 700 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; font-variant-numeric: tabular-nums; }
+    .t-val-a  { font: 700 13.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
+    .t-val-f  { font: 700 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #B8421E; font-variant-numeric: tabular-nums; }
+    .t-axis   { font: 500 12px/1.2 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
+    .t-leg    { font: 500 12px/1.2 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; }
+    .grid     { stroke: #D5DDE6; stroke-width: 1; }
+    .axis     { stroke: #94A3B8; stroke-width: 1; }
+    .stem     { stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .stem-a   { stroke: #1A56DB; stroke-width: 1.5; stroke-dasharray: 3 3; }
   </style>
 
-  <!-- Title & Axis Subtitle -->
-  <text x="24" y="34" class="t-head">DeepSeek-V4.1-Flash (748.5B) 추론 처리량 단계별 돌파</text>
-  <text x="24" y="56" class="t-sub">QB2-Node (4x Blackhole P300c, 128 GiB GDDR6) 실측 평균 및 피크 디코드 속도 (단위: tok/s, 선형 축)</text>
+  <!-- Title and Axis Subtitle -->
+  <text x="24" y="34" class="t-head">DeepSeek-V4.1-Flash (748.5B) Inference Throughput Progression</text>
+  <text x="24" y="56" class="t-sub">Measured average and peak decode speed on QB2-Node (4x Blackhole P300c, 128 GiB GDDR6; tok/s, linear scale)</text>
 
   <!-- Minimal Inline Legend -->
   <rect x="24" y="76" width="14" height="10" rx="1.5" fill="#1A56DB"/>
-  <text x="44" y="85" class="t-leg">TP=4 돌파구 (평균 tok/s)</text>
-  <rect x="202" y="76" width="14" height="10" rx="1.5" fill="#64748B"/>
-  <text x="222" y="85" class="t-leg">기준선 및 중간 단계</text>
-  <rect x="352" y="76" width="14" height="10" rx="1.5" fill="#B8421E"/>
-  <text x="372" y="85" class="t-leg">실패 / 역행 실험</text>
-  <polygon points="486,76 492,81 486,86 480,81" fill="#1A56DB"/>
-  <text x="500" y="85" class="t-leg">실측 피크 속도 (peak tok/s)</text>
+  <text x="44" y="85" class="t-leg">TP=4 breakthrough (avg tok/s)</text>
+  <rect x="242" y="76" width="14" height="10" rx="1.5" fill="#64748B"/>
+  <text x="262" y="85" class="t-leg">Baseline &amp; intermediate</text>
+  <rect x="424" y="76" width="14" height="10" rx="1.5" fill="#B8421E"/>
+  <text x="444" y="85" class="t-leg">Failed / regressed</text>
+  <polygon points="576,76 582,81 576,86 570,81" fill="#1A56DB"/>
+  <text x="590" y="85" class="t-leg">Measured peak (peak tok/s)</text>
 
-  <!-- Plot Area: x=300..820 (width=520 for 0..160 tok/s => 3.25 px per tok/s) -->
-  <!-- Gridlines -->
+  <!-- Plot Area: x=300..820 (width=520 for 0..160 tok/s, 3.25 px per tok/s) -->
   <line x1="300" y1="108" x2="300" y2="486" class="axis"/>
   <line x1="430" y1="108" x2="430" y2="486" class="grid"/>
   <line x1="560" y1="108" x2="560" y2="486" class="grid"/>
@@ -48,54 +47,54 @@
   <text x="690" y="508" text-anchor="middle" class="t-axis">120</text>
   <text x="820" y="508" text-anchor="middle" class="t-axis">160 tok/s</text>
 
-  <!-- Row 1: Spin Contention Fail = 0.92 tok/s (w=3.0) -->
-  <text x="286" y="132" text-anchor="end" class="t-lbl">동적 BAR4 승격 + 72스레드 스핀</text>
-  <text x="286" y="148" text-anchor="end" class="t-note">콜드 미스 18 ms 스톨, CPU보다 역행</text>
+  <!-- Row 1: Spin Contention Fail = 0.92 tok/s -->
+  <text x="286" y="132" text-anchor="end" class="t-lbl">Dynamic BAR4 promotion + 72-thread spin</text>
+  <text x="286" y="148" text-anchor="end" class="t-note">18 ms cold-miss stall; slower than CPU</text>
   <rect x="300" y="122" width="4" height="22" rx="1.5" fill="#B8421E"/>
-  <text x="314" y="138" class="t-val-f">0.92 tok/s (실패)</text>
+  <text x="314" y="138" class="t-val-f">0.92 tok/s (failed)</text>
 
-  <!-- Row 2: CPU Baseline = 3.49 tok/s (w=11.3) -->
-  <text x="286" y="186" text-anchor="end" class="t-lbl">순수 CPU 기준선 (Ryzen 7 9700X)</text>
-  <text x="286" y="202" text-anchor="end" class="t-note">AVX-512, DDR5 대역폭 한계</text>
+  <!-- Row 2: CPU Baseline = 3.49 tok/s -->
+  <text x="286" y="186" text-anchor="end" class="t-lbl">CPU-only baseline (Ryzen 7 9700X)</text>
+  <text x="286" y="202" text-anchor="end" class="t-note">AVX-512, DDR5 bandwidth ceiling</text>
   <rect x="300" y="176" width="11.3" height="22" rx="1.5" fill="#64748B"/>
   <text x="321" y="192" class="t-val">3.49 tok/s (1.0x)</text>
 
-  <!-- Row 3: Hybrid Split = 6.25 tok/s (w=20.3) -->
-  <text x="286" y="240" text-anchor="end" class="t-lbl">Hybrid Split (Dense BH + CPU Sparse)</text>
-  <text x="286" y="256" text-anchor="end" class="t-note">LM Head 5.8x 가속, 희소 CPU 천장</text>
+  <!-- Row 3: Hybrid Split = 6.25 tok/s -->
+  <text x="286" y="240" text-anchor="end" class="t-lbl">Hybrid Split (Dense BH + Sparse CPU)</text>
+  <text x="286" y="256" text-anchor="end" class="t-note">5.8x faster LM head; sparse CPU ceiling</text>
   <rect x="300" y="230" width="20.3" height="22" rx="1.5" fill="#64748B"/>
   <text x="330" y="246" class="t-val">6.25 tok/s (1.79x)</text>
 
-  <!-- Row 4: Stage 1+2 = 12.93 avg (w=42.0), peak 14.67 (x=347.7) -->
+  <!-- Row 4: Stage 1+2 = 12.93 avg, 14.67 peak -->
   <text x="286" y="294" text-anchor="end" class="t-lbl">Stage 1+2 (68.4% BFP2_b + DSpark-3)</text>
-  <text x="286" y="310" text-anchor="end" class="t-note">10,771 전문가 사전 적재, 칩 비대칭 배분</text>
+  <text x="286" y="310" text-anchor="end" class="t-note">10,771 experts preloaded; asymmetric chips</text>
   <rect x="300" y="284" width="42.0" height="22" rx="1.5" fill="#64748B"/>
   <polygon points="347.7,289 353.7,295 347.7,301 341.7,295" fill="#475569"/>
   <text x="362" y="300" class="t-val">12.93 avg / 14.67 peak (3.70x)</text>
 
-  <!-- Row 5: Stage 3A = 14.85 avg (w=48.3), peak 18.03 (x=358.6) -->
+  <!-- Row 5: Stage 3A = 14.85 avg, 18.03 peak -->
   <text x="286" y="348" text-anchor="end" class="t-lbl">Stage 3A (100% GDDR6, PP=4)</text>
-  <text x="286" y="364" text-anchor="end" class="t-note">15,744 전문가 전원 상주, 1K TTFT 143 s</text>
+  <text x="286" y="364" text-anchor="end" class="t-note">All 15,744 experts resident; 1K TTFT 143 s</text>
   <rect x="300" y="338" width="48.3" height="22" rx="1.5" fill="#64748B"/>
   <line x1="348.3" y1="349" x2="358.6" y2="349" class="stem"/>
   <polygon points="358.6,343 364.6,349 358.6,355 352.6,349" fill="#475569"/>
   <text x="374" y="354" class="t-val">14.85 avg / 18.03 peak (4.26x)</text>
 
-  <!-- Subtle Horizontal Divider Marking PP=4 -> TP=4 Architectural Inflection -->
+  <!-- Horizontal Divider Marking Architectural Inflection to TP=4 -->
   <line x1="24" y1="378" x2="936" y2="378" stroke="#D5DDE6" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="936" y="372" text-anchor="end" class="t-note-a">가상 1-GPU 대칭 TP=4 아키텍처 전환 (4칩 2,048 GB/s 동시 결합)</text>
+  <text x="936" y="372" text-anchor="end" class="t-note-a">Architectural shift to Virtual 1-GPU symmetric TP=4 (4 chips combined at 2,048 GB/s)</text>
 
-  <!-- Row 6: TP=4 M7.2 = 85.10 avg (w=276.6, end=576.6), peak 112.47 (x=665.5) -->
+  <!-- Row 6: TP=4 M7.2 = 85.10 avg, 112.47 peak -->
   <text x="286" y="406" text-anchor="end" class="t-lbl-b">Virtual 1-GPU TP=4 (M7.2, Wave 4C)</text>
-  <text x="286" y="422" text-anchor="end" class="t-note">480타일 NCRISC, 1K TTFT 4.85 s</text>
+  <text x="286" y="422" text-anchor="end" class="t-note">480-tile NCRISC; 1K TTFT 4.85 s</text>
   <rect x="300" y="396" width="276.6" height="22" rx="1.5" fill="#4E80EE"/>
   <line x1="576.6" y1="407" x2="665.5" y2="407" class="stem-a"/>
   <polygon points="665.5,401 671.5,407 665.5,413 659.5,407" fill="#4E80EE"/>
   <text x="681" y="412" class="t-val">85.10 avg / 112.47 peak (24.4x)</text>
 
-  <!-- Row 7: TP=4 M8.2-v3 + Wave 5B = 116.66 avg (w=379.1, end=679.1), peak 153.43 (x=798.6) -->
-  <text x="286" y="460" text-anchor="end" class="t-lbl-b">TP=4 M8.2-v3 + Wave 5B (최종)</text>
-  <text x="286" y="476" text-anchor="end" class="t-note">256K 컨텍스트, 0-VRAM Vision, TTFT 3.59 s</text>
+  <!-- Row 7: TP=4 M8.2-v3 + Wave 5B = 116.66 avg, 153.43 peak -->
+  <text x="286" y="460" text-anchor="end" class="t-lbl-b">TP=4 M8.2-v3 + Wave 5B (Final)</text>
+  <text x="286" y="476" text-anchor="end" class="t-note">256K context, 0-VRAM Vision, TTFT 3.59 s</text>
   <rect x="300" y="450" width="379.1" height="24" rx="1.5" fill="#1A56DB"/>
   <line x1="679.1" y1="462" x2="798.6" y2="462" class="stem-a"/>
   <polygon points="798.6,455 805.6,462 798.6,469 791.6,462" fill="#1A56DB"/>

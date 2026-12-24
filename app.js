@@ -1,4 +1,4 @@
-/* AI Engineering Chronicle - Interactive Controller & 2.5D Scroll Depth */
+/* AI Infrastructure Chronicle - Bilingual (EN default / KO) Controller & 2.5D Scroll Depth */
 
 (function () {
   "use strict";
@@ -6,6 +6,7 @@
   const data = window.CHRONICLE_DATA;
   if (!data) return;
 
+  const STORAGE_KEY = "chronicle_lang";
   const docEl = document.documentElement;
   const params = new URLSearchParams(window.location.search);
   const queryReducedMotion = params.get("reducedMotion") === "1";
@@ -20,6 +21,42 @@
     docEl.classList.add("reduced-motion");
   }
 
+  function normalizeLang(raw) {
+    if (!raw) return null;
+    const lower = String(raw).trim().toLowerCase();
+    return lower === "en" || lower === "ko" ? lower : null;
+  }
+
+  function readStoredLang() {
+    try {
+      return normalizeLang(window.localStorage.getItem(STORAGE_KEY));
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function writeStoredLang(lang) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch (_err) {
+      // Ignore storage failures in restricted browsing modes
+    }
+  }
+
+  function resolveInitialLang() {
+    const queryLang = normalizeLang(params.get("lang"));
+    if (queryLang) {
+      writeStoredLang(queryLang);
+      return queryLang;
+    }
+    return readStoredLang() || "en";
+  }
+
+  let currentLang = resolveInitialLang();
+  let activeEraId = "all";
+  let activeProfileId = data.explorerProfiles.en[0].id;
+  const openAutopsies = new Set(["era-3:2"]);
+
   // Safe DOM creation helper
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -28,16 +65,84 @@
     return node;
   }
 
+  function getStrings(lang) {
+    return data.i18n[lang] || data.i18n.en;
+  }
+
   // =========================================================================
-  // 1. Render Chronological Era Tabs & War-Story Ledger
+  // 1. Static i18n, Metadata, Chart SVG Swapping & Language Switcher
+  // =========================================================================
+  const langButtons = Array.prototype.slice.call(document.querySelectorAll(".lang-btn[data-lang]"));
+
+  function applyStaticI18n(lang) {
+    const strings = getStrings(lang);
+
+    docEl.lang = lang;
+    if (strings.pageTitle) {
+      document.title = strings.pageTitle;
+    }
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && strings.pageDescription) {
+      metaDesc.setAttribute("content", strings.pageDescription);
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(function (node) {
+      const key = node.getAttribute("data-i18n");
+      if (key && Object.prototype.hasOwnProperty.call(strings, key)) {
+        node.textContent = strings[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (node) {
+      const key = node.getAttribute("data-i18n-aria");
+      if (key && Object.prototype.hasOwnProperty.call(strings, key)) {
+        node.setAttribute("aria-label", strings[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (node) {
+      const key = node.getAttribute("data-i18n-alt");
+      if (key && Object.prototype.hasOwnProperty.call(strings, key)) {
+        node.setAttribute("alt", strings[key]);
+      }
+    });
+
+    document.querySelectorAll("img[data-svg-en][data-svg-ko]").forEach(function (img) {
+      const nextSrc = lang === "ko" ? img.getAttribute("data-svg-ko") : img.getAttribute("data-svg-en");
+      if (nextSrc && img.getAttribute("src") !== nextSrc) {
+        img.setAttribute("src", nextSrc);
+      }
+    });
+
+    langButtons.forEach(function (btn) {
+      const active = btn.getAttribute("data-lang") === lang;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function wireLanguageSwitcher() {
+    langButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const nextLang = normalizeLang(btn.getAttribute("data-lang"));
+        if (!nextLang || nextLang === currentLang) return;
+        setLanguage(nextLang, true);
+      });
+    });
+  }
+
+  // =========================================================================
+  // 2. Render Chronological Era Tabs & War-Story Ledger
   // =========================================================================
   const eraTablist = document.getElementById("era-tablist");
   const eraStack = document.getElementById("era-stack");
-  let activeEraId = "all";
 
   function buildEraTabs() {
-    const tabs = [{ id: "all", label: "전체 흐름" }].concat(
-      data.eras.map(function (era) {
+    const strings = getStrings(currentLang);
+    const eras = data.eras[currentLang] || data.eras.en;
+    eraTablist.textContent = "";
+
+    const tabs = [{ id: "all", label: strings.eraAllTab }].concat(
+      eras.map(function (era) {
         return { id: era.id, label: era.tabLabel };
       })
     );
@@ -54,18 +159,18 @@
       });
       eraTablist.appendChild(btn);
     });
-
-    wireTabKeyboard(eraTablist, function (tabEl) {
-      selectEra(tabEl.dataset.eraFilter);
-    });
   }
 
   function buildEraBlocks() {
-    data.eras.forEach(function (era) {
+    const strings = getStrings(currentLang);
+    const eras = data.eras[currentLang] || data.eras.en;
+    eraStack.textContent = "";
+
+    eras.forEach(function (era) {
       const block = el("div", "era-block");
       block.dataset.eraId = era.id;
+      block.hidden = activeEraId !== "all" && era.id !== activeEraId;
 
-      // Era header: bespoke full-bleed Nano Banana visual plate or clean editorial header
       if (era.plate) {
         const plateClasses = ["era-plate"];
         plateClasses.push(
@@ -99,9 +204,9 @@
         block.appendChild(header);
       }
 
-      // Hairline-separated chronological war stories
       const ledger = el("div", "story-ledger");
       era.stories.forEach(function (story, idx) {
+        const storyKey = era.id + ":" + idx;
         const row = el("article", "story-row");
 
         const aside = el("div", "story-aside");
@@ -115,18 +220,26 @@
         main.appendChild(el("p", "story-summary", story.summary));
 
         const details = el("details", "autopsy-details");
-        if (era.id === "era-4" && idx === 2) {
+        if (openAutopsies.has(storyKey)) {
           details.open = true;
         }
-        const summary = el("summary", "autopsy-summary", "기술 부검 펼치기 (증상 -> 원인 -> 돌파구 -> 실측)");
+        details.addEventListener("toggle", function () {
+          if (details.open) {
+            openAutopsies.add(storyKey);
+          } else {
+            openAutopsies.delete(storyKey);
+          }
+        });
+
+        const summary = el("summary", "autopsy-summary", strings.autopsyToggle);
         details.appendChild(summary);
 
         const grid = el("dl", "autopsy-grid");
         const steps = [
-          { key: "symptom", label: "증상과 막다른 길", mod: "autopsy-step--symptom" },
-          { key: "rootCause", label: "근본 원인", mod: "" },
-          { key: "breakthrough", label: "돌파구", mod: "" },
-          { key: "measuredImpact", label: "실측 임팩트", mod: "autopsy-step--impact" }
+          { key: "symptom", label: strings.autopsySymptom, mod: "autopsy-step--symptom" },
+          { key: "rootCause", label: strings.autopsyRootCause, mod: "" },
+          { key: "breakthrough", label: strings.autopsyBreakthrough, mod: "" },
+          { key: "measuredImpact", label: strings.autopsyImpact, mod: "autopsy-step--impact" }
         ];
 
         steps.forEach(function (step) {
@@ -139,14 +252,10 @@
         details.appendChild(grid);
         main.appendChild(details);
 
-        if (era.id === "era-4" && idx === 2) {
+        if (era.id === "era-3" && idx === 2) {
           const deepLinkWrap = el("div", "");
           deepLinkWrap.style.marginTop = "0.875rem";
-          const deepLink = el(
-            "a",
-            "hf-link",
-            "748.5B DeepSeek x 4칩 Blackhole 인터랙티브 하드웨어 시뮬레이터 및 심층 해부 보기 ->"
-          );
+          const deepLink = el("a", "hf-link", strings.storyDeepLink);
           deepLink.href = "./deepseek-qb2.html";
           deepLinkWrap.appendChild(deepLink);
           main.appendChild(deepLinkWrap);
@@ -177,14 +286,16 @@
   }
 
   // =========================================================================
-  // 2. Render Interactive Architecture & Benchmark Explorer
+  // 3. Render Interactive Architecture & Benchmark Explorer
   // =========================================================================
   const explorerTablist = document.getElementById("explorer-tablist");
   const explorerPanel = document.getElementById("explorer-panel");
-  let activeProfileId = data.explorerProfiles[0].id;
 
   function buildExplorerTabs() {
-    data.explorerProfiles.forEach(function (profile) {
+    const profiles = data.explorerProfiles[currentLang] || data.explorerProfiles.en;
+    explorerTablist.textContent = "";
+
+    profiles.forEach(function (profile) {
       const btn = el("button", "segment-tab", profile.tabLabel);
       btn.type = "button";
       btn.id = "tab-" + profile.id;
@@ -198,18 +309,15 @@
       });
       explorerTablist.appendChild(btn);
     });
-
-    wireTabKeyboard(explorerTablist, function (tabEl) {
-      selectExplorerProfile(tabEl.dataset.profileId);
-    });
   }
 
   function selectExplorerProfile(profileId) {
+    const profiles = data.explorerProfiles[currentLang] || data.explorerProfiles.en;
     activeProfileId = profileId;
     const profile =
-      data.explorerProfiles.find(function (p) {
+      profiles.find(function (p) {
         return p.id === profileId;
-      }) || data.explorerProfiles[0];
+      }) || profiles[0];
 
     const tabs = explorerTablist.querySelectorAll('[role="tab"]');
     tabs.forEach(function (tab) {
@@ -255,25 +363,30 @@
   }
 
   // =========================================================================
-  // 3. Render Verified Hugging Face Portfolio & References
+  // 4. Render Verified Hugging Face Portfolio & References
   // =========================================================================
   function buildHuggingFaceSection() {
+    const strings = getStrings(currentLang);
     const profileBar = document.getElementById("hf-profile-bar");
     const ledger = document.getElementById("hf-ledger");
     const hf = data.huggingface;
+    const hfLocalized = hf[currentLang] || hf.en;
+
+    profileBar.textContent = "";
+    ledger.textContent = "";
 
     const info = el("div", "hf-profile-info");
-    info.appendChild(el("h3", "", "공개 프로필: @" + hf.handle + " (Apache-2.0 공개 저장소 8종)"));
-    info.appendChild(el("p", "", hf.summary));
+    info.appendChild(el("h3", "", strings.hfProfileTitle));
+    info.appendChild(el("p", "", hfLocalized.summary));
     profileBar.appendChild(info);
 
-    const profileLink = el("a", "btn-primary", "Hugging Face 프로필 열기");
+    const profileLink = el("a", "btn-primary", strings.hfProfileBtn);
     profileLink.href = hf.profileUrl;
     profileLink.target = "_blank";
     profileLink.rel = "noopener noreferrer";
     profileBar.appendChild(profileLink);
 
-    hf.repos.forEach(function (repo) {
+    hfLocalized.repos.forEach(function (repo) {
       const entry = el("article", "hf-entry");
 
       const top = el("div");
@@ -290,26 +403,26 @@
       linkRow.style.alignItems = "center";
       linkRow.style.gap = "0.5rem 1.5rem";
 
-      const link = el("a", "hf-link", "모델 카드 및 평가 영수증 보기 ->");
+      const link = el("a", "hf-link", strings.hfCardLink);
       link.href = repo.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       linkRow.appendChild(link);
 
       if (repo.name === "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2") {
-        const simLink = el("a", "hf-link", "하드웨어 매핑 시뮬레이터 및 심층 해부 ->");
+        const simLink = el("a", "hf-link", strings.hfSimLink);
         simLink.href = "./deepseek-qb2.html";
         linkRow.appendChild(simLink);
       }
 
       entry.appendChild(linkRow);
-
       ledger.appendChild(entry);
     });
   }
 
   function buildReferences() {
     const list = document.getElementById("ref-list");
+    list.textContent = "";
     data.references.forEach(function (ref) {
       const li = el("li");
       const a = el("a", "", ref.label);
@@ -342,8 +455,22 @@
     });
   }
 
+  function setLanguage(lang, persist) {
+    currentLang = lang;
+    if (persist) {
+      writeStoredLang(lang);
+    }
+    applyStaticI18n(lang);
+    buildEraTabs();
+    buildEraBlocks();
+    buildExplorerTabs();
+    selectExplorerProfile(activeProfileId);
+    buildHuggingFaceSection();
+    scheduleFrame();
+  }
+
   // =========================================================================
-  // 4. Scroll-Driven 2.5D Depth Parallax, Header Surface & Active Nav
+  // 5. Scroll-Driven 2.5D Depth Parallax, Header Surface & Active Nav
   // =========================================================================
   const header = document.getElementById("site-header");
   const hero = document.getElementById("hero");
@@ -367,12 +494,10 @@
     const scrollY = window.scrollY || window.pageYOffset || 0;
     const heroH = hero ? hero.offsetHeight : window.innerHeight;
 
-    // Header surface transition once scrolled near end of hero
     if (header) {
       header.classList.toggle("is-scrolled", scrollY > Math.max(80, heroH - 120));
     }
 
-    // Active section indicator in single-line nav
     let currentSectionId = "";
     const probeY = scrollY + 140;
     sections.forEach(function (sec) {
@@ -395,8 +520,6 @@
       return;
     }
 
-    // Hero 2.5D multi-plane depth choreography (reversible pure function of scroll progress)
-    // Clamped strictly inside overscan so bled foreground edges never detach from viewport borders
     if (hero && scrollY <= heroH * 1.25) {
       const p = Math.max(0, Math.min(1, scrollY / Math.max(1, heroH)));
       const sceneShiftY = p * 36;
@@ -430,7 +553,6 @@
       }
     }
 
-    // Subtle vertical parallax on visible era plates (desktop wide overlay only)
     const plates = document.querySelectorAll("[data-plate-parallax]");
     const viewH = window.innerHeight || 900;
     const enablePlateParallax = (window.innerWidth || 1440) > 900;
@@ -475,7 +597,6 @@
       );
     }
 
-    // Progressive reveal for below-the-fold figures and research tables
     if (!isReducedMotion() && "IntersectionObserver" in window) {
       docEl.classList.add("js-ready");
       const targets = document.querySelectorAll("[data-reveal]");
@@ -499,12 +620,15 @@
   }
 
   // Boot sequence
-  buildEraTabs();
-  buildEraBlocks();
-  buildExplorerTabs();
-  selectExplorerProfile(activeProfileId);
-  buildHuggingFaceSection();
+  wireTabKeyboard(eraTablist, function (tabEl) {
+    selectEra(tabEl.dataset.eraFilter);
+  });
+  wireTabKeyboard(explorerTablist, function (tabEl) {
+    selectExplorerProfile(tabEl.dataset.profileId);
+  });
+  wireLanguageSwitcher();
   buildReferences();
+  setLanguage(currentLang, false);
   initMotion();
 
   // Re-align deep-link hash targets after dynamic content renders

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 596" width="1000" height="596" role="img" aria-labelledby="ft-title ft-desc">
-  <title id="ft-title">2-노드 로컬 AI 플랫폼 및 훅 기반 지식 메모리 토폴로지</title>
-  <desc id="ft-desc">클라이언트 계층이 Spark-Node의 중앙 LiteLLM OSS 게이트웨이를 통해 QB2-Node 4x Blackhole 중량 추론 노드와 로컬 폴백 서비스로 라우팅되고, Dev-Workstation의 5대 라이프사이클 훅이 BGE-M3와 SQLite FTS5로 2,119건의 의사결정 메모리를 자동 환류하는 아키텍처 도식.</desc>
+  <title id="ft-title">2-Node Local AI Lab &amp; Hook-Driven Knowledge Memory Topology</title>
+  <desc id="ft-desc">Architecture topology where clients route through the local LiteLLM OSS router on Spark-Node to the 4x Blackhole heavy inference silicon on QB2-Node and local fallback services, while five lifecycle hooks on Dev-Workstation feed 2,119 normalized decisions via BGE-M3 and SQLite FTS5 back into active coding sessions.</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4A5564"/>
@@ -13,86 +13,86 @@
     </marker>
   </defs>
   <style>
-    .t-head  { font: 700 20px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; letter-spacing: -0.02em; }
-    .t-sub   { font: 400 13px/1.4 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .t-zone  { font: 700 12.5px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .t-zone-a{ font: 700 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
-    .t-node  { font: 700 13px/1.3 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-meta  { font: 400 11.5px/1.35 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
-    .t-edge  { font: 600 11px/1.2 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .t-edge-a{ font: 700 11px/1.2 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
-    .t-edge-f{ font: 600 11px/1.2 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #B8421E; }
-    .box     { fill: #FCFDFF; stroke: #CBD5E1; stroke-width: 1.25; }
-    .box-a   { fill: #FCFDFF; stroke: #1A56DB; stroke-width: 1.75; }
-    .subbox  { fill: #F6F8FA; stroke: #D5DDE6; stroke-width: 1; }
-    .subbox-a{ fill: #EEF4FF; stroke: #BFDBFE; stroke-width: 1; }
-    .wire    { fill: none; stroke: #4A5564; stroke-width: 1.4; }
-    .wire-a  { fill: none; stroke: #1A56DB; stroke-width: 1.8; }
-    .wire-f  { fill: none; stroke: #B8421E; stroke-width: 1.4; stroke-dasharray: 4 3; }
+    .t-head   { font: 700 20px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; letter-spacing: -0.02em; }
+    .t-sub    { font: 400 13px/1.4 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; }
+    .t-zone   { font: 700 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; }
+    .t-zone-a { font: 700 13px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1A56DB; }
+    .t-node   { font: 700 12.5px/1.3 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #10151C; }
+    .t-meta   { font: 400 11px/1.35 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
+    .t-edge   { font: 600 11px/1.2 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A5564; }
+    .t-edge-a { font: 700 11px/1.2 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1A56DB; }
+    .t-edge-f { font: 600 11px/1.2 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; fill: #B8421E; }
+    .box      { fill: #FCFDFF; stroke: #CBD5E1; stroke-width: 1.25; }
+    .box-a    { fill: #FCFDFF; stroke: #1A56DB; stroke-width: 1.75; }
+    .subbox   { fill: #F6F8FA; stroke: #D5DDE6; stroke-width: 1; }
+    .subbox-a { fill: #EEF4FF; stroke: #BFDBFE; stroke-width: 1; }
+    .wire     { fill: none; stroke: #4A5564; stroke-width: 1.4; }
+    .wire-a   { fill: none; stroke: #1A56DB; stroke-width: 1.8; }
+    .wire-f   { fill: none; stroke: #B8421E; stroke-width: 1.4; stroke-dasharray: 4 3; }
   </style>
 
   <!-- Title -->
-  <text x="40" y="34" class="t-head">2-노드 로컬 AI 플랫폼 및 훅 기반 지식 메모리 토폴로지</text>
-  <text x="40" y="56" class="t-sub">제어면(Spark-Node)과 중량 추론 실리콘(QB2-Node) 물리 분리 및 결정론적 라이프사이클 훅 환류 구조</text>
+  <text x="40" y="34" class="t-head">2-Node Local AI Lab &amp; Hook-Driven Knowledge Memory Topology</text>
+  <text x="40" y="56" class="t-sub">Physical split between local router node (Spark-Node) and heavy inference silicon (QB2-Node), plus deterministic hook memory</text>
 
-  <!-- ZONE 1: Left Column - Client & Agent Layer (x=40..226, w=186) -->
-  <text x="40" y="88" class="t-zone">클라이언트 및 에이전트</text>
+  <!-- ZONE 1: Left Column - Client and Agent Layer (x=40..226, w=186) -->
+  <text x="40" y="88" class="t-zone">Clients &amp; Agents</text>
   <rect x="40" y="98" width="186" height="60" rx="3" class="box"/>
   <text x="52" y="121" class="t-node">Open WebUI</text>
-  <text x="52" y="140" class="t-meta">Caddy 리버스 프록시 포털</text>
+  <text x="52" y="140" class="t-meta">Caddy reverse-proxy portal</text>
 
   <rect x="40" y="170" width="186" height="60" rx="3" class="box-a"/>
   <text x="52" y="193" class="t-node">OpenCode / IDE / CLI</text>
-  <text x="52" y="212" class="t-meta">코딩 에이전트, MCP 클라이언트</text>
+  <text x="52" y="212" class="t-meta">Coding agents, MCP clients</text>
 
   <rect x="40" y="242" width="186" height="60" rx="3" class="box"/>
   <text x="52" y="265" class="t-node">n8n + Sandbox</text>
-  <text x="52" y="284" class="t-meta">격리 코드 실행, SearXNG 검색</text>
+  <text x="52" y="284" class="t-meta">Isolated exec, SearXNG search</text>
 
   <rect x="40" y="314" width="186" height="60" rx="3" class="box"/>
-  <text x="52" y="337" class="t-node">격리 KVM 자율 VM</text>
-  <text x="52" y="356" class="t-meta">qb2-vm-bridge (Slot 1 격리)</text>
+  <text x="52" y="337" class="t-node">Isolated KVM Agent VM</text>
+  <text x="52" y="356" class="t-meta">Slot 1 isolated VM bridge</text>
 
-  <!-- ZONE 2: Center Hub - Spark-Node Control Plane (x=276..608, w=332) -->
-  <text x="276" y="88" class="t-zone-a">Spark-Node (중앙 게이트웨이 및 제어면)</text>
+  <!-- ZONE 2: Center Hub - Spark-Node Local Router (x=276..608, w=332) -->
+  <text x="276" y="88" class="t-zone-a">Spark-Node (Local Router &amp; Fallback Node)</text>
   <rect x="276" y="98" width="332" height="276" rx="4" class="box-a"/>
-  <text x="290" y="120" class="t-meta">DGX Spark GB10, 128 GiB 통합 메모리 (273 GB/s)</text>
+  <text x="290" y="120" class="t-meta">DGX Spark GB10, 128 GiB Unified Memory (273 GB/s)</text>
 
   <rect x="290" y="132" width="304" height="72" rx="3" class="subbox-a"/>
-  <text x="302" y="153" class="t-node">LiteLLM v1.112.2 OSS 중앙 허브</text>
-  <text x="302" y="171" class="t-meta">3축 거버넌스: 7 Access Groups, Teams, Virtual Keys</text>
-  <text x="302" y="188" class="t-meta">단일 OpenAI 호환 API, QB2 장애 시 자동 폴백</text>
+  <text x="302" y="153" class="t-node">LiteLLM v1.112.2 OSS Local Router</text>
+  <text x="302" y="171" class="t-meta">Model routing, alias mapping, local API keys</text>
+  <text x="302" y="188" class="t-meta">Unified OpenAI API, auto-failover on QB2 outage</text>
 
   <rect x="290" y="214" width="304" height="52" rx="3" class="subbox"/>
-  <text x="302" y="235" class="t-node">통합 운영 콘솔 (Ops Console)</text>
-  <text x="302" y="253" class="t-meta">4칩 텔레메트리, 프로파일 원클릭 전환, 키 발급</text>
+  <text x="302" y="235" class="t-node">Local Lab Monitor &amp; Profile Switcher</text>
+  <text x="302" y="253" class="t-meta">4-chip telemetry, 1-click profiles, health checks</text>
 
   <rect x="290" y="276" width="304" height="86" rx="3" class="subbox"/>
-  <text x="302" y="297" class="t-node">로컬 상시 보조 GPU 서비스</text>
-  <text x="302" y="315" class="t-meta">spark-fallback LLM (64K NVFP4), bge-m3 RAG</text>
-  <text x="302" y="332" class="t-meta">GLM-OCR, Qwen-Image / Anima (_gpu_lock 직렬)</text>
+  <text x="302" y="297" class="t-node">Always-On Auxiliary GPU Services</text>
+  <text x="302" y="315" class="t-meta">Fallback LLM (64K NVFP4), BGE-M3 RAG</text>
+  <text x="302" y="332" class="t-meta">GLM-OCR, Qwen-Image / Anima (serialized GPU lock)</text>
   <text x="302" y="349" class="t-meta">Qdrant, PostgreSQL, Apache Tika</text>
 
   <!-- ZONE 3: Right Column - QB2-Node Heavy Compute (x=668..976, w=308) -->
-  <text x="668" y="88" class="t-zone">QB2-Node (전용 중량 추론 실리콘)</text>
+  <text x="668" y="88" class="t-zone">QB2-Node (Dedicated Heavy Inference)</text>
   <rect x="668" y="98" width="308" height="276" rx="4" class="box"/>
   <text x="682" y="120" class="t-meta">Tenstorrent QuietBox 2 (4x Blackhole P300c)</text>
-  <text x="682" y="136" class="t-meta">128 GiB GDDR6 (2,048 GB/s 합산), 249 GiB DDR5</text>
+  <text x="682" y="136" class="t-meta">128 GiB GDDR6 (2,048 GB/s agg.), 249 GiB DDR5</text>
 
   <rect x="682" y="148" width="280" height="66" rx="3" class="subbox-a"/>
   <text x="694" y="169" class="t-node">DeepSeek-V4.1-Flash (748.5B MoE)</text>
   <text x="694" y="187" class="t-meta">TP=4 M8.2-v3, 116.66 avg / 153.43 peak tok/s</text>
-  <text x="694" y="203" class="t-meta">256K 컨텍스트, 0-VRAM CPU Vision, 슬롯 파킹</text>
+  <text x="694" y="203" class="t-meta">256K context, 0-VRAM CPU Vision, slot parking</text>
 
   <rect x="682" y="224" width="280" height="64" rx="3" class="subbox"/>
-  <text x="694" y="245" class="t-node">Qwen4-35B-A3B 베어메탈 tt-lab</text>
-  <text x="694" y="263" class="t-meta">1M 콜드 프리필 58.35 s, RAM 캐시 복원 3.39 s</text>
-  <text x="694" y="279" class="t-meta">448.2 tok/s 디코드, 45x PCIe DMA 프리픽스 캐시</text>
+  <text x="694" y="245" class="t-node">Qwen4-35B-A3B Bare-Metal tt-lab</text>
+  <text x="694" y="263" class="t-meta">1M cold prefill 58.35 s, RAM restore 3.39 s</text>
+  <text x="694" y="279" class="t-meta">448.2 tok/s decode, 45x PCIe DMA prefix cache</text>
 
   <rect x="682" y="298" width="280" height="64" rx="3" class="subbox"/>
   <text x="694" y="319" class="t-node">Muse-Glimmer-1.5 30B / MiniMax-H3</text>
-  <text x="694" y="337" class="t-meta">DFlash-2 205.2 tok/s (1M, 에이전트 95/100)</text>
-  <text x="694" y="353" class="t-meta">768p 비디오 웜 48.89 s, 최대 30.79 s Zero-OOM</text>
+  <text x="694" y="337" class="t-meta">DFlash-2 205.2 tok/s (1M, 95/100 agentic)</text>
+  <text x="694" y="353" class="t-meta">768p video warm 48.89 s, 30.79 s best Zero-OOM</text>
 
   <!-- Routing Connectors between Left, Center, Right -->
   <path d="M 226 128 L 250 128 L 250 168 L 272 168" class="wire" marker-end="url(#arr)"/>
@@ -100,56 +100,56 @@
   <path d="M 226 272 L 250 272 L 250 168" class="wire"/>
   <path d="M 226 344 L 250 344 L 250 168" class="wire"/>
 
-  <!-- Primary High-Speed Inference Path Spark -> QB2 -->
+  <!-- Primary High-Speed Inference Path Spark to QB2 -->
   <path d="M 608 168 L 664 168" class="wire-a" marker-end="url(#arr-a)"/>
-  <text x="636" y="159" text-anchor="middle" class="t-edge-a">주 추론</text>
+  <text x="636" y="159" text-anchor="middle" class="t-edge-a">Primary</text>
 
-  <!-- Telemetry Control Path Ops Console -> QB2 -->
+  <!-- Telemetry Control Path Lab Monitor to QB2 -->
   <path d="M 608 240 L 664 240" class="wire" marker-end="url(#arr)"/>
-  <text x="636" y="232" text-anchor="middle" class="t-edge">제어·상태</text>
+  <text x="636" y="232" text-anchor="middle" class="t-edge">Control</text>
 
-  <!-- Automatic Failover Dashed Loop QB2 -> Spark fallback -->
+  <!-- Automatic Failover Dashed Loop QB2 to Spark fallback -->
   <path d="M 668 316 L 612 316" class="wire-f" marker-end="url(#arr-f)"/>
-  <text x="640" y="307" text-anchor="middle" class="t-edge-f">장애 폴백</text>
+  <text x="640" y="307" text-anchor="middle" class="t-edge-f">Failover</text>
 
-  <!-- Horizontal Divider to Bottom Memory & Edge Layer -->
+  <!-- Horizontal Divider to Bottom Memory and Edge Layer -->
   <line x1="40" y1="404" x2="976" y2="404" stroke="#D5DDE6" stroke-width="1"/>
 
-  <!-- ZONE 4: Bottom Strip - Hook-Driven Local Memory & Edge NPU -->
-  <text x="40" y="428" class="t-zone">Dev-Workstation (결정론적 훅 기반 지식 메모리, LLM 크론 0회)</text>
-  <text x="748" y="428" class="t-zone">NPU-Laptop (오프라인 에지)</text>
+  <!-- ZONE 4: Bottom Strip - Hook-Driven Local Memory and Edge NPU -->
+  <text x="40" y="428" class="t-zone">Dev-Workstation (Deterministic Hook-Driven Knowledge Memory, 0 LLM Crons)</text>
+  <text x="748" y="428" class="t-zone">NPU-Laptop (Offline Edge)</text>
 
   <rect x="40" y="440" width="194" height="88" rx="3" class="box"/>
-  <text x="52" y="463" class="t-node">5대 라이프사이클 Hook</text>
+  <text x="52" y="463" class="t-node">5 Lifecycle Hooks</text>
   <text x="52" y="482" class="t-meta">SessionStart, PostToolUse</text>
   <text x="52" y="499" class="t-meta">Stop, SessionEnd, Interrupt</text>
-  <text x="52" y="516" class="t-meta">30초 이벤트 병합 큐잉</text>
+  <text x="52" y="516" class="t-meta">30 s coalesced event queue</text>
 
   <rect x="266" y="440" width="212" height="88" rx="3" class="box"/>
-  <text x="278" y="463" class="t-node">로컬 하이브리드 색인</text>
+  <text x="278" y="463" class="t-node">Local Hybrid Indexer</text>
   <text x="278" y="482" class="t-meta">RTX 4070 BGE-M3 (1024-dim)</text>
-  <text x="278" y="499" class="t-meta">SQLite FTS5 한국어 Bigram + RRF</text>
-  <text x="278" y="516" class="t-meta">3,638 벡터 5.08 s, 팝업 0건</text>
+  <text x="278" y="499" class="t-meta">SQLite FTS5 KO Bigram + RRF</text>
+  <text x="278" y="516" class="t-meta">3,638 vectors in 5.08 s, 0 popups</text>
 
   <rect x="510" y="440" width="214" height="88" rx="3" class="box-a"/>
   <text x="522" y="463" class="t-node">Decision DB &amp; LocalKnowledge</text>
-  <text x="522" y="482" class="t-meta">1,297 세션 -> 2,119건 정규화 결정</text>
-  <text x="522" y="499" class="t-meta">85.5% 로컬 플릿 자가 추출 완료</text>
-  <text x="522" y="516" class="t-meta">기각 대안 재제안 차단 (ADR)</text>
+  <text x="522" y="482" class="t-meta">1,297 sessions → 2,119 decisions</text>
+  <text x="522" y="499" class="t-meta">85.5% extracted by local fleet</text>
+  <text x="522" y="516" class="t-meta">Blocks rejected options (ADR)</text>
 
   <!-- Edge NPU Node -->
   <rect x="748" y="440" width="228" height="88" rx="3" class="box"/>
   <text x="760" y="463" class="t-node">Intel Lunar Lake NPU 4000</text>
-  <text x="760" y="482" class="t-meta">OpenVINO (onw) NF4 + 외과적 LoRA</text>
-  <text x="760" y="499" class="t-meta">6,708 행렬 역치환, 128K + Vision</text>
-  <text x="760" y="516" class="t-meta">ONW_EXPERT_GB=11 WDDM 회피</text>
+  <text x="760" y="482" class="t-meta">OpenVINO NF4 + surgical LoRA</text>
+  <text x="760" y="499" class="t-meta">6,708 matrices rebuilt, 128K + Vision</text>
+  <text x="760" y="516" class="t-meta">11 GB expert cap (WDDM-safe)</text>
 
   <!-- Bottom Flow Arrows -->
   <path d="M 234 484 L 262 484" class="wire" marker-end="url(#arr)"/>
   <path d="M 478 484 L 506 484" class="wire-a" marker-end="url(#arr-a)"/>
 
-  <!-- Clean Outer-Left Gutter Feedback Loop from Decision DB -> OpenCode / IDE / CLI (zero box crossings!) -->
+  <!-- Outer-Left Gutter Feedback Loop from Decision DB to OpenCode / IDE / CLI -->
   <path d="M 617 528 L 617 564 L 16 564 L 16 200 L 36 200" class="wire-a" marker-end="url(#arr-a)"/>
-  <rect x="242" y="553" width="236" height="20" fill="#F6F8FA"/>
-  <text x="360" y="567" text-anchor="middle" class="t-edge-a">SessionStart 핵심 결정 자동 주입 (MCP / Hook)</text>
+  <rect x="210" y="553" width="300" height="20" fill="#F6F8FA"/>
+  <text x="360" y="567" text-anchor="middle" class="t-edge-a">SessionStart auto-injects key decisions (MCP / Hook)</text>
 </svg>

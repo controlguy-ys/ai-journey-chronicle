@@ -1,6 +1,6 @@
 /* DeepSeek-V4.1-Flash on Tenstorrent QuietBox 2 Interactive Hardware-Mapping Simulator
- * Standalone vanilla ES5/ES6 canvas engine (zero external libraries).
- * Exposes window.initDeepSeekHardwareSim(containerEl, data).
+ * Standalone vanilla ES5/ES6 bilingual (EN default / KO) canvas engine (zero external libraries).
+ * Exposes window.initDeepSeekHardwareSim(containerEl, data, { lang }).
  */
 (function () {
   "use strict";
@@ -38,205 +38,552 @@
   var FONT_SANS = '"Pretendard Variable", Pretendard, "Noto Sans KR", "Malgun Gothic", -apple-system, sans-serif';
   var FONT_DISPLAY = '"Space Grotesk", "Pretendard Variable", Pretendard, sans-serif';
 
-  // Verified default dataset matching docs/deepseek_qb2_deepdive.md (Section 5)
-  var DEFAULT_DATA = {
-    stages: [
-      {
-        id: "cpu",
-        label: "1. CPU 기준선 (Zen 5 AVX-512)",
-        shortLabel: "1. CPU 기준선",
-        tokAvg: "3.49",
-        tokPeak: "3.49",
-        activeCores: "0 / 480 (0%)",
-        gddrResidency: "0% (0 / 15,744)",
-        pcieState: "유휴 (미사용)",
-        bottleneck: "DDR5 실측 45.3 GB/s 대역폭 벽",
-        summary: "4칩 Blackhole 미사용. Ryzen 7 9700X가 DDR5에서 748.5B 가중치를 직접 읽어 3.49 tok/s에 정체."
+  // Bilingual UI & Canvas chrome strings (strictly zero Hangul in EN mode)
+  var UI_BY_LANG = {
+    en: {
+      stageTabsAria: "Hardware mapping evolution stages",
+      flowTabsAria: "Workload data flows",
+      speedGroupAria: "Playback speed",
+      canvasAria: "Interactive hardware-mapping simulation of Tenstorrent QuietBox 2 with four Blackhole P300c chips",
+      blockNavAria: "Hardware block selector",
+      play: "Play",
+      pause: "Pause",
+      step: "+1 Step",
+      telemetry: {
+        throughput: "Decode (avg / peak)",
+        cores: "Active Tensix cores",
+        gddr: "GDDR6 expert residency",
+        pcie: "PCIe DMA state",
+        bottleneck: "Bottleneck diagnosis"
       },
-      {
-        id: "hybrid",
-        label: "2. 하이브리드 분할 (Dense BH + Sparse CPU)",
-        shortLabel: "2. Hybrid PCIe",
-        tokAvg: "6.25",
-        tokPeak: "6.25",
-        activeCores: "480 (간헐 가동)",
-        gddrResidency: "0% 라우팅 (Dense만)",
-        pcieState: "포화 / BAR4 18ms 스톨 위험",
-        bottleneck: "CPU 희소 전문가 레인 및 BAR4 스톨",
-        summary: "40L Dense와 LM Head만 4칩 BFP8_b 가속(5.8x). 동적 BAR4 승격+72스레드 스핀 시 0.92 tok/s 추락, Passive 분할로 6.25 tok/s."
+      inspector: {
+        stageRole: "Active stage behavior",
+        workload: "Selected workload path",
+        specs: "Verified hardware specs",
+        memoryMath: "Memory and interconnect math",
+        bottleneck: "Bottleneck and rationale"
       },
-      {
-        id: "pp4",
-        label: "3. 100% GDDR6 상주 (PP=4 파이프라인)",
-        shortLabel: "3. PP=4 GDDR6",
-        tokAvg: "14.85",
-        tokPeak: "18.03",
-        activeCores: "120 / 480 (25%)",
-        gddrResidency: "100% (15,744 / 15,744)",
-        pcieState: "직렬 스테이지 핸드오프",
-        bottleneck: "PP=4 75% 파이프라인 버블 · TTFT 143.09 s",
-        summary: "HOT BFP2_b(2,978) + COLD BH-TQ1_75(12,766)로 100% GDDR6 상주 달성. 단 B=1에서 3칩(360코어)이 매 순간 유휴."
-      },
-      {
-        id: "tp4_m72",
-        label: "4. Virtual 1-GPU 대칭 TP=4 (M7.2 Wave 4C)",
-        shortLabel: "4. TP=4 M7.2",
-        tokAvg: "85.10",
-        tokPeak: "112.47",
-        activeCores: "480 / 480 (100%)",
-        gddrResidency: "100% (15,744 / 15,744)",
-        pcieState: "4x Gen4 x4 병렬 DMA (~24 GB/s)",
-        bottleneck: "프리필 Dense·캐시 스캔 · 8K 한계",
-        summary: "4칩을 단일 가상 GPU TP=4로 통합. 5코어 NCRISC + 2D NoC0 mcast + 36타일 SFPU로 디코드 5.73x, 1K TTFT 4.85 s 돌파."
-      },
-      {
-        id: "tp4_m82",
-        label: "5. M8.2-v3 + Wave 5B (256K + Vision)",
-        shortLabel: "5. M8.2 + Wave 5B",
-        tokAvg: "116.66",
-        tokPeak: "153.43",
-        activeCores: "480 / 480 (100%)",
-        gddrResidency: "100% (2,828 HOT + 12,916 COLD)",
-        pcieState: "Zero-Copy DMA + AVX-512 AR (0.2%)",
-        bottleneck: "실리콘 균형점 도달 (0/480 카나리아)",
-        summary: "896 KiB 스트리밍 Dense(-33.8%), L3-hot wo_a+wo_b, IntervalSet(+32%), 256K 7/7 PASS, 0.24 s 슬롯 복원, 0-VRAM 비전(LiteLLM 119.54 / 157.40)."
+      canvas: {
+        cpuTitle: "Host CPU · Ryzen 7 9700X (Zen 5)",
+        cpuSubCpu: "8C/16T AVX-512 solo inference (45.3 GB/s wall)",
+        cpuSubHybrid: "Sparse MoE CPU lane + BAR4 stall risk",
+        cpuSubPp4: "Chunk prefill (T>16) on CPU · 1K TTFT 143.09 s",
+        cpuSubVision: "Pinned cores 0..7 vision encode (1,021 ms)",
+        cpuSubTp4: "CSA2 attention · mHC · AVX-512 AR (2.12 us)",
+        cpuAuxPin: "Pinned",
+
+        ddrTitle: "Host DDR5-5600 RAM (249.3 GiB usable · 45.3 GB/s)",
+        ddrSub: "Engram 103.0G · Runtime/KV ~43.4G · ViT 494M · 256K slot 0.25G · Free 101.86 GiB",
+        ddrFreeBar: "101.86 GiB free (0.01G swap)",
+        ddrSubLeft: "196.6B 1-row sparse lookup",
+        ddrSubMid: "ViT 494M · 256K slot 0.25G",
+
+        pcieTitle: "MEMORY FLOW · 4x PCIe Gen4 x4 Root-Port DMA (~6.0 GB/s/chip · ~24 GB/s)",
+        pcieCpu: "Idle (CPU-only execution)",
+        pcieHybrid: "BAR4 18 ms cold-miss stall (MMIO 50-150 MB/s banned)",
+        pciePp4: "Serial pipeline handoff (1 chip active)",
+        pcieSlot: "Host DDR5 0.24 s slot restore (low PCIe load)",
+        pcieVision: "Vision embeddings only -> 4 chips (0 MiB GDDR6)",
+        pcieTp4: "Zero-Copy pinned DMA + Zen 5 AVX-512 AR (11.3 ms = 0.2%)",
+
+        ethBadge: "400G ETH · 787 GB/s (OCP standby)",
+        l1M82: "896K ping-pong",
+        l1M72: "448K superwave",
+        l1Active: "5-RISC-V unpack",
+        l1Idle: "Standby",
+
+        gddrTitle: "MEMORY CASTLE · 128 GiB GDDR6 (2,048 GB/s · 9.87 TB/s BFP2_b eff.)",
+        gddrCpu: "0.00 / 127.50 GiB (Unused)",
+        gddrHybrid: "~15 GiB Dense only · 0% routed experts",
+        gddrPp4: "127.40 GiB resident · 1 chip (512 GB/s) serial",
+        gddrTp4: "127.40 / 127.50 GiB (99.92%) · Vision 0 MiB",
+        legCold: "COLD BH-TQ1_75 (23.40G/chip · 12,916 exp)",
+        legHot: "HOT BFP2_b (7.28G/chip · 2,828 exp)",
+        legDense: "Dense BFP4_b + scratch (1.16G/chip)",
+        legVision: "Vision 0 MiB",
+        chCpu: "8 channels idle (0 GB/s)",
+        chHybrid: "Dense BFP8_b · 0 experts",
+        chActive: "8ch x 4,080 MiB · 512 GB/s active",
+        chBubble: "8ch resident · bubble (0 GB/s)",
+        chFootCpu: "GDDR6: 0 MiB · CPU Exp: 15,744",
+        chFootHybrid: "Vision: 0 MiB · CPU Exp: 15,360",
+        chFootResident: "Vision: 0 MiB · CPU Exp: 0"
       }
-    ],
-    workloads: [
-      {
-        id: "decode",
-        label: "자기회귀 디코드 + DSpark-3 검증",
-        shortLabel: "디코드 + DSpark-3",
-        metric: "116.66 avg / 153.43 peak tok/s (T=6 464.6 us)",
-        pathNote: "GDDR6 -> NoC0 mcast -> 1.5 MiB L1(5-RISC-V 언팩) -> FPU/SFPU -> 4x PCIe Gen4 x4 DMA -> Zen 5 AVX-512 AR (2.12 us)"
+    },
+    ko: {
+      stageTabsAria: "하드웨어 매핑 진화 단계",
+      flowTabsAria: "워크로드 데이터 플로우",
+      speedGroupAria: "재생 속도",
+      canvasAria: "Tenstorrent QuietBox 2 4x Blackhole P300c 하드웨어 매핑 인터랙티브 시뮬레이션",
+      blockNavAria: "하드웨어 블록 선택",
+      play: "재생",
+      pause: "일시정지",
+      step: "+1 스텝",
+      telemetry: {
+        throughput: "디코드 (평균 / 피크)",
+        cores: "활성 Tensix 코어",
+        gddr: "GDDR6 전문가 상주",
+        pcie: "PCIe DMA 상태",
+        bottleneck: "병목 진단"
       },
-      {
-        id: "engram",
-        label: "Engram 조건부 메모리 Host-RAM 룩업",
-        shortLabel: "Engram DDR5",
-        metric: "103.00 GiB DDR5 mmap · 0 MiB GDDR6",
-        pathNote: "Zen 5 n-gram 해시 -> Host DDR5 (196.6B IQ4_NL, 토큰당 1행 희소 조회) -> 레이어 1·14 engram_kv 4칩 합류"
+      inspector: {
+        stageRole: "현재 단계 동작",
+        workload: "선택 워크로드 경로",
+        specs: "검증 하드웨어 제원",
+        memoryMath: "메모리 · 통신 수식",
+        bottleneck: "병목 및 설계 근거"
       },
-      {
-        id: "slot",
-        label: "256K 컨텍스트 Slot-Cache 복원",
-        shortLabel: "256K 슬롯 복원",
-        metric: "4K 복원 0.24~0.27 s · 256K 슬롯 0.25 GB",
-        pathNote: "Host DDR5 Slot-Parking(상한 16 GiB) -> IntervalSet O(log M) 무효화 -> CSA2+FP4 활성 KV 복원 (잔여 RAM 101.86 GiB)"
-      },
-      {
-        id: "vision",
-        label: "0-VRAM Zen 5 고정 CPU 비전",
-        shortLabel: "0-VRAM CPU 비전",
-        metric: "ViT 1,021 ms · 이미지 TTFT 1.85 s · 0 MiB GDDR6",
-        pathNote: "672x378 이미지 -> DDR5 mmproj-Q8_0 (494 MiB) -> Zen 5 물리코어 0..7 고정 실행 -> 비전 임베딩만 4칩 TP=4 주입"
+      canvas: {
+        cpuTitle: "Host CPU · Ryzen 7 9700X (Zen 5)",
+        cpuSubCpu: "8C/16T AVX-512 단독 추론 (45.3 GB/s 한계)",
+        cpuSubHybrid: "희소 MoE CPU 레인 + BAR4 스톨 위험",
+        cpuSubPp4: "청크 프리필(T>16) CPU 병목 · 1K TTFT 143.09 s",
+        cpuSubVision: "물리코어 0..7 고정 비전 인코딩 (1,021 ms)",
+        cpuSubTp4: "CSA2 어텐션 · mHC · AVX-512 AR (2.12 us)",
+        cpuAuxPin: "분리피닝",
+
+        ddrTitle: "Host DDR5-5600 RAM (249.3 GiB 가용 · 실측 45.3 GB/s)",
+        ddrSub: "Engram 103.0G · 런타임/KV ~43.4G · 비전 494M · 256K 슬롯 0.25G · 여유 101.86 GiB",
+        ddrFreeBar: "여유 101.86 GiB (swap 0.01G)",
+        ddrSubLeft: "196.6B 1행 희소 조회",
+        ddrSubMid: "ViT 494M · 256K 슬롯 0.25G",
+
+        pcieTitle: "MEMORY FLOW · 4x 독립 PCIe Gen4 x4 루트 포트 DMA (~6.0 GB/s/칩 · ~24 GB/s)",
+        pcieCpu: "유휴 (CPU 단독 실행)",
+        pcieHybrid: "BAR4 18 ms 콜드 미스 경고 (MMIO 50-150 MB/s 금지)",
+        pciePp4: "직렬 파이프라인 전달 (1칩 활성)",
+        pcieSlot: "Host DDR5 0.24 s 슬롯 복원 (PCIe 최소 부하)",
+        pcieVision: "비전 임베딩만 4칩 주입 (GDDR6 0 MiB)",
+        pcieTp4: "Zero-Copy 핀드 DMA + AVX-512 4-way AR (11.3 ms = 0.2%)",
+
+        ethBadge: "400G ETH · 787 GB/s (OCP 대기)",
+        l1M82: "896K 3-배치 핑퐁",
+        l1M72: "448K 슈퍼웨이브",
+        l1Active: "5-RISC-V 언팩",
+        l1Idle: "대기",
+
+        gddrTitle: "MEMORY CASTLE · 128 GiB GDDR6 (2,048 GB/s · BFP2_b 유효 9.87 TB/s)",
+        gddrCpu: "0.00 / 127.50 GiB (미사용)",
+        gddrHybrid: "~15 GiB Dense만 적재 · 라우팅 전문가 0%",
+        gddrPp4: "127.40 GiB 상주 · 1칩(512 GB/s) 순차 읽기",
+        gddrTp4: "127.40 / 127.50 GiB (99.92%) · 비전 0 MiB",
+        legCold: "COLD BH-TQ1_75 (23.40G/칩 · 12,916 exp)",
+        legHot: "HOT BFP2_b (7.28G/칩 · 2,828 exp)",
+        legDense: "Dense BFP4_b + 스크래치 (1.16G/칩)",
+        legVision: "비전 VRAM 0 MiB",
+        chCpu: "8채널 대기 (0 GB/s)",
+        chHybrid: "Dense BFP8_b · 전문가 0개",
+        chActive: "8ch x 4,080 MiB · 512 GB/s 활성",
+        chBubble: "8ch 상주 · 버블 대기 (0 GB/s)",
+        chFootCpu: "GDDR6: 0 MiB · CPU Exp: 15,744",
+        chFootHybrid: "비전: 0 MiB · CPU Exp: 15,360",
+        chFootResident: "비전: 0 MiB · CPU Exp: 0"
       }
-    ],
-    components: {
-      cpu: {
-        title: "Zen 5 Host CPU (Ryzen 7 9700X)",
-        shortLabel: "Host CPU",
-        role: "오케스트레이션 · CSA2 어텐션 · mHC · AVX-512 AllReduce · 0-VRAM 비전",
-        specs: "8코어/16스레드 (최대 5.58 GHz), 32 MiB 공유 L3, 풀 AVX-512 (BF16/VNNI), CPUs 0..7 OpenMP / 11 PipeWorker / 12 AsyncReducer / 13..15 Chip1..3 분리 피닝",
-        memoryMath: "4 MiB L3-hot 융합 wo_a -> BF16 -> wo_b (슬랩당 64 MiB DRAM 바운스 제거); sparse_attn_finish vdpbf16ps 피크 91.6%",
-        stageRoles: {
-          cpu: "전체 748.5B Dense+MoE+어텐션을 단독 수행. 8코어 AVX-512가 45.3 GB/s DDR5 대역폭에 갇혀 3.49 tok/s.",
-          hybrid: "라우팅 MoE 희소 전문가 연산을 CPU가 떠안음. Active Spin 72스레드 경합 시 0.92 tok/s 추락, Passive 전환 시 6.25 tok/s.",
-          pp4: "어텐션 및 청크 프리필(T>16) 전체를 CPU가 수행해 1K 콜드 TTFT가 143.09 s까지 지연.",
-          tp4_m72: "CSA2 어텐션·mHC·라우터·4-way AVX-512 AllReduce만 전담. 분리 코어 피닝으로 85.10 tok/s 달성.",
-          tp4_m82: "L3-hot wo_a+wo_b 융합 + IntervalSet + CPU 0..7 고정 0-VRAM 비전(1,021 ms)까지 병행하며 116.66 tok/s 완주."
+    }
+  };
+
+  // Built-in bilingual fallback dataset (mirrors data/deepseek-qb2-data.js)
+  var DEFAULT_DATA_BY_LANG = {
+    en: {
+      stages: [
+        {
+          id: "cpu",
+          label: "1. CPU Baseline (Zen 5 AVX-512)",
+          shortLabel: "1. CPU Baseline",
+          tokAvg: "3.49",
+          tokPeak: "3.49",
+          activeCores: "0 / 480 (0%)",
+          gddrResidency: "0% (0 / 15,744)",
+          pcieState: "Idle (unused)",
+          bottleneck: "45.3 GB/s measured DDR5 read wall",
+          summary: "All four Blackhole chips stay idle. Ryzen 7 9700X reads 748.5B weights from DDR5 at 3.49 tok/s."
         },
-        bottleneck: "BH_DEC_OVERLAP=1 시 SMT 형제 코어 경합으로 119.4 -> 66.1 tok/s (-45%) 폭락하므로 디코드 오버랩 0 고정."
-      },
-      ddr5: {
-        title: "256 GB Host DDR5-5600 RAM",
-        shortLabel: "Host DDR5",
-        role: "Engram 103 GiB 매핑 · 256K Slot-Cache 풀 · 0-VRAM 비전 가중치",
-        specs: "256 GB 명목 / 249.3 GiB OS 가용, 듀얼채널 이론 89.6 GB/s, QB2 8스레드 STREAM 실측 읽기 45.3 GB/s",
-        memoryMath: "Engram-IQ4_NL 103.00 GiB + 런타임/KV/핀드 DMA/mmproj(494 MiB) ~44 GiB + 슬롯 풀(상한 16 GiB, 256K=0.25 GB) -> 잔여 101.86 GiB (스왑 0.01 GiB)",
-        stageRoles: {
-          cpu: "748.5B 전체 가중치가 DDR5에 상주하며 매 토큰 45.3 GB/s 읽기 천장에 직접 부딪힘.",
-          hybrid: "희소 MoE 전문가와 Engram을 호스트에서 직접 스트리밍하며 PCIe로 Dense 활성화를 왕복.",
-          pp4: "Engram 103 GiB와 프리필 임시 버퍼를 담당. 라우팅 전문가 15,744개는 GDDR6로 완전 이관.",
-          tp4_m72: "Engram 103 GiB mmap + 칩당 40 MiB 핀드 DMA 버퍼 제공. GDDR6 압박 0 MiB.",
-          tp4_m82: "Engram 103 GiB + 494 MiB 비전 + 최대 4슬롯 256K Slot-Parking(0.25 GB/슬롯) 동시 유지 후 101.86 GiB 여유."
+        {
+          id: "hybrid",
+          label: "2. Hybrid Split (Dense BH + Sparse CPU)",
+          shortLabel: "2. Hybrid PCIe",
+          tokAvg: "6.25",
+          tokPeak: "6.25",
+          activeCores: "480 (bursts)",
+          gddrResidency: "0% routed (Dense only)",
+          pcieState: "Saturated / 18 ms BAR4 stall risk",
+          bottleneck: "CPU sparse expert lane and BAR4 stalls",
+          summary: "40L Dense and LM Head run on 4 chips in BFP8_b (5.8x faster LM Head), reaching 6.25 tok/s."
         },
-        bottleneck: "45.3 GB/s 대역폭은 순수 CPU 디코드(3.49 tok/s)의 벽이지만, 토큰당 1행 희소 조회(Engram)와 0.25 GB 슬롯 복원에는 여유."
-      },
-      pcie: {
-        title: "4x 독립 PCIe Gen4 x4 루트 포트 DMA",
-        shortLabel: "PCIe DMA",
-        role: "호스트 <-> 4칩 활성화 스트리밍 및 4-way 부분합 수집 (DDR IN / DDR OUT)",
-        specs: "실리콘 Gen5 지원 / QB2 실측: 무스위치 4x 독립 CPU 루트 포트 PCIe Gen4 x4 (16 GT/s x4), 칩당 ~6.0 GB/s (합산 ~24 GB/s), BAR4=32 GiB",
-        memoryMath: "디코드 T=6 출력 120 KiB -> 20 us DMA + 2.12 us AVX-512 합산(40층 전체 AllReduce 11.3 ms = 0.2%); 프리필 40 MiB 핀드 DMA 8.5 ms(in) + 6.7 ms(out)",
-        stageRoles: {
-          cpu: "가속기 미사용으로 PCIe DMA 레인 완전 유휴.",
-          hybrid: "동적 BAR4 전문가 승격 시 콜드 미스마다 18 ms 스톨 발생. CPU BAR4 MMIO 읽기는 50~150 MB/s로 붕괴.",
-          pp4: "BH0 -> BH1 -> BH2 -> BH3 직렬 스테이지 활성화 핸드오프가 1칩씩 순차 통과.",
-          tp4_m72: "4개 루트 포트 동시 병렬 DMA(~24 GB/s)로 디바이스 주도 noc_write_wide_bulk 쓰기 가동.",
-          tp4_m82: "40 MiB 핀드 링 버퍼 + Zero-Copy 스트리밍으로 통신 오버헤드를 전체 추론의 0.2% 수준으로 압축."
+        {
+          id: "pp4",
+          label: "3. 100% GDDR6 Residency (PP=4 Pipeline)",
+          shortLabel: "3. PP=4 GDDR6",
+          tokAvg: "14.85",
+          tokPeak: "18.03",
+          activeCores: "120 / 480 (25%)",
+          gddrResidency: "100% (15,744 / 15,744)",
+          pcieState: "Serial stage handoff",
+          bottleneck: "75% PP=4 bubble and 143.09 s 1K TTFT",
+          summary: "HOT BFP2_b (2,978) + COLD BH-TQ1_75 (12,766) hit 100% GDDR6 residency, leaving 3 chips idle at B=1."
         },
-        bottleneck: "CPU BAR4 MMIO 읽기는 50~150 MB/s로 붕괴하므로 전면 금지하고 디바이스 주도 noc_write_wide_bulk DMA만 허용."
-      },
-      tensix: {
-        title: "4x Blackhole P300c (480 Tensix · 2,400 RISC-V)",
-        shortLabel: "480 Tensix",
-        role: "대칭 TP=4 행렬곱(MVMUL) · 5-코어 실시간 TQ1_75 언팩 · 36타일 SFPU SwiGLU",
-        specs: "2x P300c (Board 0: BH0+BH1, Board 1: BH2+BH3), 1,350 MHz AICLK, 칩당 120 Tensix (총 480) x 5 RISC-V (BRISC/NCRISC/TRISC0..2 = 총 2,400), FPU ~331.6 TFLOPS",
-        memoryMath: "gate_up 120타일 5T3S K-split(유휴 0%), down DN_STEAL(3.00 -> 2.67 스트립/타일), 36타일 분산 SFPU SwiGLU(~31 ns/32f), DSPARK_T6_25E = 464.6 us",
-        stageRoles: {
-          cpu: "480개 Tensix 코어 전원 유휴 (0 / 480 활성).",
-          hybrid: "Dense 층과 LM Head 구간에서만 간헐 가동, CPU 희소 전문가 대기 시간에 대부분 유휴.",
-          pp4: "BH0 -> BH1 -> BH2 -> BH3 순차 점등. 매 순간 120코어만 활성, 360코어(75%)가 파이프라인 버블.",
-          tp4_m72: "480개 Tensix 전 코어 100% 동기 점등. 5-RISC-V 병렬 언팩 + 36타일 분산 SFPU로 85.10 tok/s 돌파.",
-          tp4_m82: "480코어 락스텝 연산 + DSpark-3 6토큰 검증(464.6 us) + 스트리밍 Dense 프리필. 0/480 스택 카나리아."
+        {
+          id: "tp4_m72",
+          label: "4. Virtual 1-GPU Symmetric TP=4 (M7.2 Wave 4C)",
+          shortLabel: "4. TP=4 M7.2",
+          tokAvg: "85.10",
+          tokPeak: "112.47",
+          activeCores: "480 / 480 (100%)",
+          gddrResidency: "100% (15,744 / 15,744)",
+          pcieState: "4x Gen4 x4 parallel DMA (~24 GB/s)",
+          bottleneck: "Prefill Dense bounce, 63K cache scan, 8K cap",
+          summary: "Virtual 1-GPU symmetric TP=4 with 5-core NCRISC + 2D NoC0 mcast + 36-tile SFPU reaches 85.10 tok/s."
         },
-        bottleneck: "PP=4에서는 360/480 코어(75%)가 유휴 상태. Virtual 1-GPU TP=4(K-정렬 64 타일링)로 480/480 전원 동기화."
-      },
-      l1noc: {
-        title: "720 MiB 온칩 L1 SRAM & Dual 2D Torus NoC",
-        shortLabel: "L1 / NoC",
-        role: "소프트웨어 관리 스크래치패드 · 2D NoC0 멀티캐스트 · 896 KiB 스트리밍 핑퐁",
-        specs: "타일당 1.5 MiB L1 SRAM (칩당 180 MiB, 4칩 합산 720 MiB), 하드웨어 캐시 없음, Dual 2D Torus NoC (NoC0 + NoC1)",
-        memoryMath: "M7a 448 KiB BH_MOE_GU 단일 슈퍼웨이브(49 토큰-전문가, 3웨이브 -> 1웨이브); M8d-v2 896 KiB 3-배치 핑퐁(128 KiB IN + 768 KiB GATHER) -> bh_prefill -33.8%",
-        stageRoles: {
-          cpu: "온칩 L1 SRAM 및 2D NoC 미사용.",
-          hybrid: "Dense BFP8_b 타일 적재에만 제한적 사용.",
-          pp4: "단일 칩 내 4코어 RISC-V 언팩 버퍼로 동작하나 3칩 L1(540 MiB)은 매 시점 유휴.",
-          tp4_m72: "NoC0 2D 하드웨어 멀티캐스트(2 rects, dual_noc=1) + 448 KiB 슈퍼웨이브로 720 MiB L1 풀가동.",
-          tp4_m82: "M8d-v2 896 KiB 3-배치 핑퐁 + Direct-in-Dst + TTI_REPLAY로 SrcA 재언팩 제거 및 프리필 33.8% 단축."
+        {
+          id: "tp4_m82",
+          label: "5. M8.2-v3 + Wave 5B (256K + Vision)",
+          shortLabel: "5. M8.2 + Wave 5B",
+          tokAvg: "116.66",
+          tokPeak: "153.43",
+          activeCores: "480 / 480 (100%)",
+          gddrResidency: "100% (2,828 HOT + 12,916 COLD)",
+          pcieState: "Zero-Copy DMA + AVX-512 AR (0.2%)",
+          bottleneck: "Compute-bandwidth balanced (0/480 canary)",
+          summary: "896 KiB streaming Dense (-33.8%), L3-hot wo_a+wo_b, IntervalSet (+32%), 256K 7/7 Needle, 0.24 s restore, 0-VRAM Vision."
+        }
+      ],
+      workloads: [
+        {
+          id: "decode",
+          label: "Autoregressive decode + DSpark-3 verify",
+          shortLabel: "Decode + DSpark-3",
+          metric: "116.66 avg / 153.43 peak tok/s (T=6 464.6 us)",
+          pathNote: "GDDR6 -> NoC0 mcast -> 1.5 MiB L1 (5-RISC-V unpack) -> FPU/SFPU -> 4x PCIe Gen4 x4 DMA -> Zen 5 AVX-512 AR (2.12 us)"
         },
-        bottleneck: "하드웨어 프리페처가 없어 M5.1에서 B=32/64 SrcA 4x~8x 재언팩 발생 -> Direct-in-Dst와 896 KiB 핑퐁으로 해결."
-      },
-      eth: {
-        title: "400G 이더넷 링 패브릭 (0-1-2-3-0)",
-        shortLabel: "400G ETH",
-        role: "물리 4칩 링 백본 (787 GB/s 실측 · 본 DeepSeek 호스트 어텐션 구조에서는 OCP 대기)",
-        specs: "8x 400G 링크 / 16 활성 포트 (Board 0 PCB 0-1, Board 1 PCB 2-3, 외부 QSFP 0-3 & 1-2); ERISC 0.62 us(1 KB), 49 GB/s/link, 787 GB/s 합산",
-        memoryMath: "DeepSeek TP=4는 호스트 CPU가 CSA2/mHC를 수행해 PCIe+AVX-512 AllReduce가 11.3 ms(0.2%)에 불과 -> ERISC 활성화 실익보다 OCP 가드 우선",
-        stageRoles: {
-          cpu: "물리 링크 대기 상태.",
-          hybrid: "물리 링크 대기 상태.",
-          pp4: "활성화는 호스트 경유 직렬 전달, 400G ETH 링은 대기.",
-          tp4_m72: "물리 400G 링 연결 확인(787 GB/s). DeepSeek 호스트 어텐션 구조 특성상 PCIe+AVX-512 AR 채택, ETH는 OCP 대기.",
-          tp4_m82: "OCP 보호 가드레일로 대기 유지(tt-lab Qwen4 등 온칩 어텐션/Phase 3 전환 시 즉시 787 GB/s 재투입 가능)."
+        {
+          id: "engram",
+          label: "Engram conditional memory Host-RAM lookup",
+          shortLabel: "Engram DDR5",
+          metric: "103.00 GiB DDR5 mmap / 0 MiB GDDR6",
+          pathNote: "Zen 5 n-gram hash -> Host DDR5 (196.6B IQ4_NL, 1 sparse row/tok) -> layers 1 & 14 engram_kv 4-chip merge"
         },
-        bottleneck: "전-그리드 480코어 MoE 연산과 400G ETH 전송 동시 중첩 시 과전류(OCP) 트립 위험; PCIe+AVX-512 AR(0.2%)로 안전 대체."
-      },
-      gddr6: {
-        title: "128 GiB GDDR6 Memory Castle (2,048 GB/s)",
-        shortLabel: "GDDR6 Castle",
-        role: "15,744 / 15,744 전체 라우팅 전문가 100% 상주 (99.92% 가용 점유)",
-        specs: "4x 32 GiB (칩당 8채널 x 4,080 MiB = 31.875 GiB, 4칩 127.50 GiB 가용), 16 GT/s, 512 GB/s/칩 (합산 2,048 GB/s; BFP2_b 유효 BF16 9.87 TB/s 실측)",
-        memoryMath: "칩당 Dense BFP4_b 1.10 GiB + 스크래치 0.06 GiB + HOT BFP2_b(2,828) 7.28 GiB + COLD TQ1_75(12,916) 23.40 GiB = 31.85 / 31.875 GiB (4칩 127.40 GiB, 비전 0 MiB)",
-        stageRoles: {
-          cpu: "127.50 GiB GDDR6 전혀 미사용 (0%).",
-          hybrid: "Dense BFP8_b와 LM Head만 적재 (~12%). 라우팅 전문가 15,744개 미적재.",
-          pp4: "15,744 전문가 100% 상주 달성. 단 PP=4 직렬 실행으로 매 시점 1칩 512 GB/s만 활용.",
-          tp4_m72: "4칩 완전 대칭 TP=4 배치(31.85 GiB/칩). 매 토큰 4칩 2,048 GB/s 동시 스트리밍(유효 BF16 9.87 TB/s).",
-          tp4_m82: "127.40 / 127.50 GiB (99.92%) 극한 패킹 + 8 MiB/ch 온칩 프리필 스크래치 + 0 MiB 비전 격리 완성."
+        {
+          id: "slot",
+          label: "256K context Slot-Cache restore",
+          shortLabel: "256K Slot Restore",
+          metric: "4K restore 0.24-0.27 s / 256K slot 0.25 GB",
+          pathNote: "Host DDR5 Slot-Parking (16 GiB cap) -> IntervalSet O(log M) invalidation -> active CSA2+FP4 KV restore (101.86 GiB free)"
         },
-        bottleneck: "64B NoC 정렬 필수(TQ1_75 스트립 2,016 B -> 2,048 B 패딩). 채널당 0.27 MiB 여유뿐이므로 비전·Engram은 반드시 DDR5 격리."
+        {
+          id: "vision",
+          label: "0-VRAM Zen 5 pinned CPU Vision",
+          shortLabel: "0-VRAM CPU Vision",
+          metric: "ViT 1,021 ms / image TTFT 1.85 s / 0 MiB GDDR6",
+          pathNote: "672x378 image -> DDR5 mmproj-Q8_0 (494 MiB) -> Zen 5 cores 0..7 -> vision embeddings injected into 4-chip TP=4"
+        }
+      ],
+      components: {
+        cpu: {
+          title: "Zen 5 Host CPU (Ryzen 7 9700X)",
+          shortLabel: "Host CPU",
+          role: "Orchestration · CSA2 attention · mHC · AVX-512 AllReduce · 0-VRAM Vision",
+          specs: "8C/16T (up to 5.58 GHz), 32 MiB L3, full AVX-512 (BF16/VNNI), CPUs 0..7 OpenMP / 11 PipeWorker / 12 AsyncReducer / 13..15 Chip 1..3.",
+          memoryMath: "4 MiB L3-hot fused wo_a -> BF16 -> wo_b (removes 64 MiB DRAM bounce); sparse_attn_finish 91.6% peak vdpbf16ps.",
+          stageRoles: {
+            cpu: "Runs all 748.5B layers solo on AVX-512, capped at 3.49 tok/s by 45.3 GB/s DDR5.",
+            hybrid: "Runs sparse MoE experts on Passive OpenMP (6.25 tok/s ceiling).",
+            pp4: "Handles attention and 100% CPU chunk prefill (T>16), driving 1K TTFT to 143.09 s.",
+            tp4_m72: "Isolated 16-CPU pinning for CSA2 attention, mHC, and 4-way AVX-512 AllReduce.",
+            tp4_m82: "Adds L3-hot wo_a+wo_b, IntervalSet (+32%), and core 0..7 0-VRAM Vision (1.85 s)."
+          },
+          bottleneck: "BH_DEC_OVERLAP=1 causes SMT sibling contention (-45%, 119.4 -> 66.1 tok/s), locked to 0."
+        },
+        ddr5: {
+          title: "256 GB Host DDR5-5600 RAM",
+          shortLabel: "Host DDR5",
+          role: "103.00 GiB Engram mmap · 256K Slot-Cache pool · 0-VRAM Vision weights",
+          specs: "256 GB nominal / 249.3 GiB usable, 89.6 GB/s theoretical, 45.3 GB/s measured STREAM read.",
+          memoryMath: "Engram 103.00 GiB + runtime/KV/DMA/mmproj (494 MiB) ~44.4 GiB + slot pool (16 GiB cap) -> 101.86 GiB free (0.01 GiB swap).",
+          stageRoles: {
+            cpu: "Streams all 748.5B weights from DDR5 against the 45.3 GB/s ceiling.",
+            hybrid: "Stores 15,360 routed experts and Engram for CPU sparse lane reads.",
+            pp4: "Holds 103.00 GiB Engram and active KV so GDDR6 holds 100% of experts.",
+            tp4_m72: "Provides Engram mmap + 40 MiB/chip pinned DMA buffers.",
+            tp4_m82: "Holds 256K KV + 4-slot / 16 GiB Slot-Parking + 494 MiB Vision with 101.86 GiB free."
+          },
+          bottleneck: "Too narrow for dense decode, but ample for 1-row Engram lookups and 0.25 GB slot restores."
+        },
+        pcie: {
+          title: "4x Switchless PCIe Gen4 x4 Root-Port DMA",
+          shortLabel: "PCIe DMA",
+          role: "Host <-> 4-chip activation streaming and 4-way partial-sum gather",
+          specs: "Switchless 4x independent CPU root ports PCIe Gen4 x4 (~6.0 GB/s/chip, ~24 GB/s total), BAR4 = 32 GiB.",
+          memoryMath: "Decode T=6 120 KiB -> ~20 us DMA + 2.12 us AVX-512 AR (11.3 ms/40L = 0.2%); prefill 40 MiB DMA 8.5 ms in + 6.7 ms out.",
+          stageRoles: {
+            cpu: "PCIe DMA lanes idle.",
+            hybrid: "Dynamic BAR4 misses stalled 18 ms each; CPU BAR4 MMIO reads collapse to 50-150 MB/s.",
+            pp4: "Serial stage handoff BH0 -> BH1 -> BH2 -> BH3.",
+            tp4_m72: "4 parallel root ports (~24 GB/s) using device-initiated noc_write_wide_bulk writes.",
+            tp4_m82: "Zero-Copy pinned DMA keeps total interconnect overhead at 0.2%."
+          },
+          bottleneck: "CPU BAR4 MMIO reads (50-150 MB/s) are banned; only device-initiated DMA writes are permitted."
+        },
+        tensix: {
+          title: "4x Blackhole P300c · 480 Tensix & 2,400 RISC-V",
+          shortLabel: "480 Tensix",
+          role: "Symmetric TP=4 MVMUL · 5-core live TQ1_75 unpack · 36-tile SFPU SwiGLU",
+          specs: "2x P300c (BH0..BH3), 1,350 MHz AICLK, 480 Tensix x 5 RISC-V = 2,400 cores, ~331.6 TFLOPS FPU.",
+          memoryMath: "120-tile 5T3S K-split, DN_STEAL, 36-tile SFPU SwiGLU (~31 ns/32f), DSPARK_T6_25E = 464.6 us.",
+          stageRoles: {
+            cpu: "All 480 Tensix cores idle (0 / 480).",
+            hybrid: "Intermittent bursts on Dense/LM Head only.",
+            pp4: "120 active / 360 idle cores (75% pipeline bubble).",
+            tp4_m72: "All 480 cores active in lockstep (85.10 / 112.47 tok/s).",
+            tp4_m82: "480-core lockstep + DSpark-3 + streaming Dense (116.66 / 153.43 tok/s, 0/480 canary)."
+          },
+          bottleneck: "Symmetric TP=4 removes the 75% PP=4 idle bubble with 0/480 stack canaries."
+        },
+        l1noc: {
+          title: "720 MiB On-Chip L1 SRAM & Dual 2D Torus NoC",
+          shortLabel: "L1 / NoC",
+          role: "Software-managed scratchpad · 2D NoC0 multicast · 896 KiB streaming ping-pong",
+          specs: "1.5 MiB L1/tile (180 MiB/chip, 720 MiB total), no hardware cache, Dual 2D Torus NoC.",
+          memoryMath: "M7a 448 KiB single superwave; M8d-v2 896 KiB 3-batch ping-pong (-33.8% bh_prefill).",
+          stageRoles: {
+            cpu: "On-chip L1 SRAM and NoC unused.",
+            hybrid: "Limited Dense BFP8_b staging.",
+            pp4: "Only 1 chip active; 540 MiB L1 across 3 chips sits idle.",
+            tp4_m72: "NoC0 2D multicast + 448 KiB superwave + Direct-in-Dst.",
+            tp4_m82: "M8d-v2 896 KiB 3-batch ping-pong cuts prefill Dense time by 33.8%."
+          },
+          bottleneck: "No hardware prefetcher; Direct-in-Dst + TTI_REPLAY eliminate M5.1 SrcA re-unpack."
+        },
+        eth: {
+          title: "400G Ethernet Ring Fabric (0-1-2-3-0)",
+          shortLabel: "400G ETH",
+          role: "Physical 4-chip ring (787 GB/s · OCP standby in host-attention mode)",
+          specs: "8x 400G links / 16 active ports; ERISC 0.62 us (1 KB), 49 GB/s/link, 787 GB/s total.",
+          memoryMath: "PCIe + AVX-512 AllReduce is only 11.3 ms/40L (0.2%), so 400G ETH stays on OCP standby.",
+          stageRoles: {
+            cpu: "Physical ring on standby.",
+            hybrid: "Physical ring on standby.",
+            pp4: "Handoffs route via host; 400G ETH on standby.",
+            tp4_m72: "Host AllReduce verified at 0.2%; 400G ETH kept on OCP standby.",
+            tp4_m82: "787 GB/s ring preserved for Phase 3 on-chip attention while staying on OCP standby."
+          },
+          bottleneck: "Full-grid MoE + heavy 400G ETH risks OCP trip; host AllReduce (0.2%) is safer here."
+        },
+        gddr6: {
+          title: "128 GiB GDDR6 Memory Castle (2,048 GB/s)",
+          shortLabel: "GDDR6 Castle",
+          role: "100% residency for 15,744 routed experts (99.92% usable)",
+          specs: "4x 32 GiB (127.50 GiB usable), 512 GB/s/chip (2,048 GB/s total; 9.87 TB/s BFP2_b eff.).",
+          memoryMath: "Per chip: 1.10 GiB Dense + 0.06 GiB scratch + 7.28 GiB HOT + 23.40 GiB COLD = 31.85 / 31.875 GiB (0 MiB Vision).",
+          stageRoles: {
+            cpu: "127.50 GiB GDDR6 unused (0%).",
+            hybrid: "Dense BFP8_b only (~12%); 0% routed experts.",
+            pp4: "100% expert residency, but serial PP=4 reads only 512 GB/s from 1 chip.",
+            tp4_m72: "Symmetric TP=4 activates all 2,048 GB/s in parallel.",
+            tp4_m82: "127.40 / 127.50 GiB (99.92%) with 8 MiB/ch scratch and 0 MiB Vision."
+          },
+          bottleneck: "64B NoC alignment leaves 0.27 MiB/ch headroom, requiring Vision and Engram in DDR5."
+        }
+      }
+    },
+    ko: {
+      stages: [
+        {
+          id: "cpu",
+          label: "1. CPU 기준선 (Zen 5 AVX-512)",
+          shortLabel: "1. CPU 기준선",
+          tokAvg: "3.49",
+          tokPeak: "3.49",
+          activeCores: "0 / 480 (0%)",
+          gddrResidency: "0% (0 / 15,744)",
+          pcieState: "유휴 (미사용)",
+          bottleneck: "DDR5 실측 45.3 GB/s 대역폭 한계",
+          summary: "4칩 Blackhole 미사용. Ryzen 7 9700X가 DDR5에서 748.5B 가중치를 직접 읽어 3.49 tok/s에 정체."
+        },
+        {
+          id: "hybrid",
+          label: "2. 하이브리드 분할 (Dense BH + Sparse CPU)",
+          shortLabel: "2. Hybrid PCIe",
+          tokAvg: "6.25",
+          tokPeak: "6.25",
+          activeCores: "480 (간헐 가동)",
+          gddrResidency: "0% 라우팅 (Dense만)",
+          pcieState: "포화 / BAR4 18 ms 스톨 위험",
+          bottleneck: "CPU 희소 전문가 레인 및 BAR4 스톨",
+          summary: "40L Dense와 LM Head만 4칩 BFP8_b 가속(5.8배). Passive 분할로 6.25 tok/s."
+        },
+        {
+          id: "pp4",
+          label: "3. 100% GDDR6 상주 (PP=4 파이프라인)",
+          shortLabel: "3. PP=4 GDDR6",
+          tokAvg: "14.85",
+          tokPeak: "18.03",
+          activeCores: "120 / 480 (25%)",
+          gddrResidency: "100% (15,744 / 15,744)",
+          pcieState: "직렬 스테이지 전달",
+          bottleneck: "PP=4 75% 파이프라인 버블 · TTFT 143.09 s",
+          summary: "HOT BFP2_b(2,978) + COLD BH-TQ1_75(12,766)로 100% GDDR6 상주 달성. B=1에서 3칩 유휴."
+        },
+        {
+          id: "tp4_m72",
+          label: "4. 가상 1-GPU 대칭 TP=4 (M7.2 Wave 4C)",
+          shortLabel: "4. TP=4 M7.2",
+          tokAvg: "85.10",
+          tokPeak: "112.47",
+          activeCores: "480 / 480 (100%)",
+          gddrResidency: "100% (15,744 / 15,744)",
+          pcieState: "4x Gen4 x4 병렬 DMA (~24 GB/s)",
+          bottleneck: "프리필 Dense 왕복, 63K 스캔, 8K 한계",
+          summary: "4칩을 단일 가상 GPU TP=4로 통합. 5코어 NCRISC + 2D NoC0 mcast + 36타일 SFPU로 85.10 tok/s."
+        },
+        {
+          id: "tp4_m82",
+          label: "5. M8.2-v3 + Wave 5B (256K + Vision)",
+          shortLabel: "5. M8.2 + Wave 5B",
+          tokAvg: "116.66",
+          tokPeak: "153.43",
+          activeCores: "480 / 480 (100%)",
+          gddrResidency: "100% (2,828 HOT + 12,916 COLD)",
+          pcieState: "Zero-Copy DMA + AVX-512 AR (0.2%)",
+          bottleneck: "연산·대역폭 균형 달성 (0/480 카나리아)",
+          summary: "896 KiB 스트리밍 Dense(-33.8%), L3-hot wo_a+wo_b, IntervalSet(+32%), 256K 7/7, 0.24 s 복원, 0-VRAM 비전."
+        }
+      ],
+      workloads: [
+        {
+          id: "decode",
+          label: "자기회귀 디코드 + DSpark-3 검증",
+          shortLabel: "디코드 + DSpark-3",
+          metric: "116.66 avg / 153.43 peak tok/s (T=6 464.6 us)",
+          pathNote: "GDDR6 -> NoC0 mcast -> 1.5 MiB L1(5-RISC-V 언팩) -> FPU/SFPU -> 4x PCIe Gen4 x4 DMA -> Zen 5 AVX-512 AR (2.12 us)"
+        },
+        {
+          id: "engram",
+          label: "Engram 조건부 메모리 Host-RAM 조회",
+          shortLabel: "Engram DDR5",
+          metric: "103.00 GiB DDR5 mmap / GDDR6 0 MiB",
+          pathNote: "Zen 5 n-gram 해시 -> Host DDR5 (196.6B IQ4_NL, 토큰당 1행 희소 조회) -> 레이어 1·14 engram_kv 4칩 합류"
+        },
+        {
+          id: "slot",
+          label: "256K 컨텍스트 Slot-Cache 복원",
+          shortLabel: "256K 슬롯 복원",
+          metric: "4K 복원 0.24-0.27 s / 256K 슬롯 0.25 GB",
+          pathNote: "Host DDR5 Slot-Parking(상한 16 GiB) -> IntervalSet O(log M) 무효화 -> CSA2+FP4 활성 KV 복원 (잔여 RAM 101.86 GiB)"
+        },
+        {
+          id: "vision",
+          label: "0-VRAM Zen 5 고정 CPU 비전",
+          shortLabel: "0-VRAM CPU 비전",
+          metric: "ViT 1,021 ms / 이미지 TTFT 1.85 s / GDDR6 0 MiB",
+          pathNote: "672x378 이미지 -> DDR5 mmproj-Q8_0 (494 MiB) -> Zen 5 물리코어 0..7 고정 실행 -> 비전 임베딩만 4칩 TP=4 주입"
+        }
+      ],
+      components: {
+        cpu: {
+          title: "Zen 5 Host CPU (Ryzen 7 9700X)",
+          shortLabel: "Host CPU",
+          role: "오케스트레이션 · CSA2 어텐션 · mHC · AVX-512 AllReduce · 0-VRAM 비전",
+          specs: "8코어/16스레드 (최대 5.58 GHz), 32 MiB 공유 L3, 풀 AVX-512, CPUs 0..7 OpenMP / 11 PipeWorker / 12 AsyncReducer / 13..15 Chip 1..3.",
+          memoryMath: "4 MiB L3-hot 융합 wo_a -> BF16 -> wo_b (슬랩당 64 MiB DRAM 왕복 제거); sparse_attn_finish 91.6%.",
+          stageRoles: {
+            cpu: "전체 748.5B 연산을 AVX-512로 단독 처리하며 45.3 GB/s DDR5 한계에 묶여 3.49 tok/s.",
+            hybrid: "희소 MoE 전문가를 Passive OpenMP로 처리(6.25 tok/s 상한).",
+            pp4: "어텐션과 CPU 청크 프리필(T>16)을 맡아 1K TTFT가 143.09 s까지 지연.",
+            tp4_m72: "분리 코어 피닝으로 CSA2 어텐션, mHC, 4-way AVX-512 AllReduce 수행.",
+            tp4_m82: "L3-hot wo_a+wo_b + IntervalSet + 코어 0..7 고정 0-VRAM 비전(1.85 s) 병행."
+          },
+          bottleneck: "BH_DEC_OVERLAP=1 시 SMT 경합으로 -45%(119.4 -> 66.1 tok/s) 하락해 0으로 고정."
+        },
+        ddr5: {
+          title: "256 GB Host DDR5-5600 RAM",
+          shortLabel: "Host DDR5",
+          role: "Engram 103.00 GiB 매핑 · 256K Slot-Cache 풀 · 0-VRAM 비전 가중치",
+          specs: "256 GB 명목 / 249.3 GiB 가용, 이론 89.6 GB/s, 실측 45.3 GB/s.",
+          memoryMath: "Engram 103.00 GiB + 런타임/KV/DMA/비전 ~44.4 GiB + 슬롯 풀(상한 16 GiB) -> 101.86 GiB 여유.",
+          stageRoles: {
+            cpu: "748.5B 전체 가중치를 DDR5에서 스트리밍하며 45.3 GB/s 한계에 직면.",
+            hybrid: "희소 전문가 15,360개와 Engram 보관.",
+            pp4: "Engram 103 GiB와 활성 KV를 맡아 GDDR6를 전문가에 양보.",
+            tp4_m72: "Engram mmap + 칩당 40 MiB 핀드 DMA 버퍼 제공.",
+            tp4_m82: "256K KV + 4슬롯/16 GiB 슬롯 풀 + 494 MiB 비전 유지 후 101.86 GiB 여유."
+          },
+          bottleneck: "45.3 GB/s는 밀집 디코드에는 좁으나 Engram 1행 조회와 0.25 GB 슬롯 복원에는 충분."
+        },
+        pcie: {
+          title: "4x 무스위치 PCIe Gen4 x4 루트 포트 DMA",
+          shortLabel: "PCIe DMA",
+          role: "호스트 <-> 4칩 활성화 스트리밍 및 4-way 부분합 수집",
+          specs: "무스위치 4x 독립 CPU 루트 포트 PCIe Gen4 x4 (~6.0 GB/s/칩, 합산 ~24 GB/s), BAR4=32 GiB.",
+          memoryMath: "디코드 T=6 120 KiB -> ~20 us DMA + 2.12 us AVX-512 AR (11.3 ms/40L = 0.2%).",
+          stageRoles: {
+            cpu: "PCIe DMA 레인 유휴.",
+            hybrid: "동적 BAR4 미스당 18 ms 스톨; CPU BAR4 MMIO 읽기는 50-150 MB/s로 붕괴.",
+            pp4: "BH0 -> BH1 -> BH2 -> BH3 직렬 전달.",
+            tp4_m72: "4포트 병렬 DMA(~24 GB/s) + 디바이스 주도 noc_write_wide_bulk 쓰기.",
+            tp4_m82: "Zero-Copy 핀드 버퍼로 통신 오버헤드를 0.2%로 억제."
+          },
+          bottleneck: "CPU BAR4 MMIO 읽기(50-150 MB/s) 전면 금지, 디바이스 주도 DMA 쓰기만 허용."
+        },
+        tensix: {
+          title: "4x Blackhole P300c · 480 Tensix & 2,400 RISC-V",
+          shortLabel: "480 Tensix",
+          role: "대칭 TP=4 행렬곱(MVMUL) · 5코어 실시간 TQ1_75 언팩 · 분산 SFPU SwiGLU",
+          specs: "2x P300c (BH0..BH3), 1,350 MHz AICLK, 480 Tensix x 5 RISC-V = 2,400 코어, ~331.6 TFLOPS.",
+          memoryMath: "120타일 5T3S K-split, DN_STEAL, 36타일 SFPU SwiGLU (~31 ns/32f), DSPARK_T6_25E = 464.6 us.",
+          stageRoles: {
+            cpu: "480 Tensix 코어 전체 유휴 (0 / 480).",
+            hybrid: "Dense/LM Head 구간만 간헐 가동.",
+            pp4: "매 순간 120코어 활성, 360코어(75%) 유휴.",
+            tp4_m72: "480코어 동시 가동 (85.10 / 112.47 tok/s).",
+            tp4_m82: "480코어 락스텝 + DSpark-3 + 스트리밍 Dense (116.66 / 153.43 tok/s, 0/480 카나리아)."
+          },
+          bottleneck: "대칭 TP=4로 PP=4 75% 유휴 버블 제거, 0/480 카나리아 통과."
+        },
+        l1noc: {
+          title: "720 MiB 온칩 L1 SRAM & Dual 2D Torus NoC",
+          shortLabel: "L1 / NoC",
+          role: "소프트웨어 관리 스크래치패드 · 2D NoC0 멀티캐스트 · 896 KiB 스트리밍 핑퐁",
+          specs: "타일당 1.5 MiB L1 (칩당 180 MiB, 4칩 720 MiB), 하드웨어 캐시 없음, Dual 2D Torus NoC.",
+          memoryMath: "M7a 448 KiB 슈퍼웨이브; M8d-v2 896 KiB 3-배치 핑퐁 (-33.8% bh_prefill).",
+          stageRoles: {
+            cpu: "온칩 L1 SRAM 및 2D NoC 미사용.",
+            hybrid: "Dense BFP8_b 타일 적재에 제한적 사용.",
+            pp4: "1칩만 활성, 3칩 540 MiB L1 유휴.",
+            tp4_m72: "NoC0 2D 멀티캐스트 + 448 KiB 슈퍼웨이브 + Direct-in-Dst.",
+            tp4_m82: "M8d-v2 896 KiB 3-배치 핑퐁으로 프리필 Dense 33.8% 단축."
+          },
+          bottleneck: "하드웨어 프리페처 부재; Direct-in-Dst + TTI_REPLAY로 M5.1 SrcA 재언팩 해결."
+        },
+        eth: {
+          title: "400G 이더넷 링 패브릭 (0-1-2-3-0)",
+          shortLabel: "400G ETH",
+          role: "물리 4칩 링 (787 GB/s · 호스트 어텐션 구조에서는 OCP 대기)",
+          specs: "8x 400G 링크 / 16 활성 포트; ERISC 0.62 us (1 KB), 49 GB/s/link, 787 GB/s 합산.",
+          memoryMath: "PCIe + AVX-512 AllReduce가 11.3 ms/40L(0.2%)뿐이라 OCP 가드로 대기.",
+          stageRoles: {
+            cpu: "물리 링 대기.",
+            hybrid: "물리 링 대기.",
+            pp4: "호스트 경유 직렬 전달, 400G ETH 대기.",
+            tp4_m72: "호스트 AllReduce 0.2% 검증, 400G ETH OCP 대기.",
+            tp4_m82: "Phase 3 온칩 어텐션 대비 787 GB/s 백본 보존, 현재 OCP 대기."
+          },
+          bottleneck: "전-그리드 MoE + 400G ETH 중첩 시 OCP 트립 위험; 호스트 AllReduce(0.2%)가 최적."
+        },
+        gddr6: {
+          title: "128 GiB GDDR6 Memory Castle (2,048 GB/s)",
+          shortLabel: "GDDR6 Castle",
+          role: "전문가 15,744개 100% 상주 (99.92% 가용 점유)",
+          specs: "4x 32 GiB (127.50 GiB 가용), 512 GB/s/칩 (합산 2,048 GB/s; BFP2_b 유효 9.87 TB/s).",
+          memoryMath: "칩당 Dense 1.10 GiB + 스크래치 0.06 GiB + HOT 7.28 GiB + COLD 23.40 GiB = 31.85 / 31.875 GiB (비전 0 MiB).",
+          stageRoles: {
+            cpu: "127.50 GiB GDDR6 미사용 (0%).",
+            hybrid: "Dense BFP8_b만 적재(~12%); 라우팅 전문가 0%.",
+            pp4: "전문가 100% 상주, 단 직렬 실행으로 1칩 512 GB/s만 활용.",
+            tp4_m72: "대칭 TP=4 배치로 4칩 2,048 GB/s 동시 스트리밍.",
+            tp4_m82: "127.40 / 127.50 GiB (99.92%) + 8 MiB/ch 스크래치 + 비전 VRAM 0 MiB."
+          },
+          bottleneck: "64B 정렬 후 여유 0.27 MiB/ch뿐이므로 비전과 Engram은 DDR5에 격리."
+        }
       }
     }
   };
@@ -248,7 +595,7 @@
     cpu: { x: 16, y: 14, w: 332, h: 102 },
     ddr5: { x: 368, y: 14, w: 516, h: 102 },
     pcie: { x: 16, y: 128, w: 868, h: 64 },
-    eth: { x: 356, y: 204, w: 188, h: 24 },
+    eth: { x: 348, y: 204, w: 204, h: 24 },
     tensix: { x: 16, y: 202, w: 868, h: 194 },
     l1noc: { x: 16, y: 396, w: 868, h: 48 },
     gddr6: { x: 16, y: 458, w: 868, h: 152 }
@@ -261,15 +608,19 @@
     return node;
   }
 
-  function mergeData(input) {
-    if (!input || typeof input !== "object") return DEFAULT_DATA;
-    var stages = DEFAULT_DATA.stages.map(function (def) {
+  function normalizeLang(lang) {
+    return String(lang || "").toLowerCase() === "ko" ? "ko" : "en";
+  }
+
+  function mergeSingleLang(defData, input) {
+    if (!input || typeof input !== "object") return defData;
+    var stages = defData.stages.map(function (def) {
       var found = Array.isArray(input.stages)
         ? input.stages.find(function (s) { return s && s.id === def.id; })
         : null;
       return found ? Object.assign({}, def, found) : def;
     });
-    var workloads = DEFAULT_DATA.workloads.map(function (def) {
+    var workloads = defData.workloads.map(function (def) {
       var found = Array.isArray(input.workloads)
         ? input.workloads.find(function (w) { return w && w.id === def.id; })
         : null;
@@ -277,7 +628,7 @@
     });
     var components = {};
     BLOCK_ORDER.forEach(function (id) {
-      var def = DEFAULT_DATA.components[id];
+      var def = defData.components[id];
       var found = input.components && input.components[id] ? input.components[id] : null;
       if (found) {
         components[id] = Object.assign({}, def, found, {
@@ -288,6 +639,29 @@
       }
     });
     return { stages: stages, workloads: workloads, components: components };
+  }
+
+  function mergeBilingualData(externalData, initialLang) {
+    if (!externalData || typeof externalData !== "object") {
+      return {
+        en: DEFAULT_DATA_BY_LANG.en,
+        ko: DEFAULT_DATA_BY_LANG.ko
+      };
+    }
+    if (externalData.en || externalData.ko) {
+      var enSrc = externalData.en && externalData.en.simulator ? externalData.en.simulator : externalData.en;
+      var koSrc = externalData.ko && externalData.ko.simulator ? externalData.ko.simulator : externalData.ko;
+      return {
+        en: mergeSingleLang(DEFAULT_DATA_BY_LANG.en, enSrc),
+        ko: mergeSingleLang(DEFAULT_DATA_BY_LANG.ko, koSrc)
+      };
+    }
+    // Single-language legacy input
+    var lang = normalizeLang(initialLang);
+    return {
+      en: lang === "en" ? mergeSingleLang(DEFAULT_DATA_BY_LANG.en, externalData) : DEFAULT_DATA_BY_LANG.en,
+      ko: lang === "ko" ? mergeSingleLang(DEFAULT_DATA_BY_LANG.ko, externalData) : DEFAULT_DATA_BY_LANG.ko
+    };
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -320,15 +694,19 @@
     return s - Math.floor(s);
   }
 
-  window.initDeepSeekHardwareSim = function initDeepSeekHardwareSim(containerEl, externalData) {
+  window.initDeepSeekHardwareSim = function initDeepSeekHardwareSim(containerEl, externalData, options) {
     if (!containerEl) return null;
 
-    var data = mergeData(externalData);
+    var opts = options && typeof options === "object" ? options : {};
+    var initialLang = normalizeLang(opts.lang || "en");
+    var dataByLang = mergeBilingualData(externalData, initialLang);
+
     var params = new URLSearchParams(window.location.search);
     var reducedMedia = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
     var isReducedMotion = params.get("reducedMotion") === "1" || Boolean(reducedMedia.matches);
 
     var state = {
+      lang: initialLang,
       stageId: "tp4_m82",
       flowId: "decode",
       selectedBlock: "tensix",
@@ -339,6 +717,14 @@
       stepCount: 0,
       destroyed: false
     };
+
+    function getData() {
+      return dataByLang[state.lang] || dataByLang.en;
+    }
+
+    function getUI() {
+      return UI_BY_LANG[state.lang] || UI_BY_LANG.en;
+    }
 
     var rafId = null;
     var lastTs = 0;
@@ -351,10 +737,11 @@
     var controls = el("div", "hw-sim-controls");
     var stageTabs = el("div", "hw-sim-stage-tabs");
     stageTabs.setAttribute("role", "tablist");
-    stageTabs.setAttribute("aria-label", "하드웨어 매핑 진화 단계");
 
     var stageBtnMap = {};
-    data.stages.forEach(function (st) {
+    var stageLabelMap = {};
+    var stageValMap = {};
+    getData().stages.forEach(function (st) {
       var btn = el("button", "hw-sim-tab");
       btn.type = "button";
       btn.setAttribute("role", "tab");
@@ -368,16 +755,17 @@
       });
       stageTabs.appendChild(btn);
       stageBtnMap[st.id] = btn;
+      stageLabelMap[st.id] = labelSpan;
+      stageValMap[st.id] = valSpan;
     });
 
     var subbar = el("div", "hw-sim-subbar");
 
     var flowTabs = el("div", "hw-sim-flow-tabs");
     flowTabs.setAttribute("role", "tablist");
-    flowTabs.setAttribute("aria-label", "워크로드 데이터 플로우");
 
     var flowBtnMap = {};
-    data.workloads.forEach(function (wl) {
+    getData().workloads.forEach(function (wl) {
       var btn = el("button", "hw-sim-flow", wl.shortLabel);
       btn.type = "button";
       btn.setAttribute("role", "tab");
@@ -390,20 +778,19 @@
     });
 
     var playback = el("div", "hw-sim-playback");
-    var playBtn = el("button", "hw-sim-btn", state.isPlaying ? "일시정지" : "재생");
+    var playBtn = el("button", "hw-sim-btn", "");
     playBtn.type = "button";
     playBtn.dataset.action = "toggle-play";
     playBtn.setAttribute("aria-pressed", state.isPlaying ? "true" : "false");
     playBtn.addEventListener("click", togglePlay);
 
-    var stepBtn = el("button", "hw-sim-btn", "+1 Step");
+    var stepBtn = el("button", "hw-sim-btn", "");
     stepBtn.type = "button";
     stepBtn.dataset.action = "step";
     stepBtn.addEventListener("click", stepCycle);
 
     var speedGroup = el("div", "hw-sim-speed-group");
     speedGroup.setAttribute("role", "group");
-    speedGroup.setAttribute("aria-label", "재생 속도");
 
     var speedBtnMap = {};
     [0.5, 1, 2].forEach(function (sp) {
@@ -430,20 +817,16 @@
     // 2. Telemetry Strip (tabular-nums, zero fake LIVE dots)
     var telemetry = el("dl", "hw-sim-telemetry");
     var metricRefs = {};
-    [
-      { key: "throughput", label: "디코드 (평균 / 피크)" },
-      { key: "cores", label: "활성 Tensix 코어" },
-      { key: "gddr", label: "GDDR6 전문가 상주" },
-      { key: "pcie", label: "PCIe DMA 상태" },
-      { key: "bottleneck", label: "병목 진단" }
-    ].forEach(function (m) {
+    var metricLabelRefs = {};
+    ["throughput", "cores", "gddr", "pcie", "bottleneck"].forEach(function (key) {
       var item = el("div", "hw-sim-metric");
-      var dt = el("dt", null, m.label);
+      var dt = el("dt", null, "");
       var dd = el("dd", "tabular", "-");
       item.appendChild(dt);
       item.appendChild(dd);
       telemetry.appendChild(item);
-      metricRefs[m.key] = dd;
+      metricLabelRefs[key] = dt;
+      metricRefs[key] = dd;
     });
 
     // 3. Main Split Stage (Canvas + Block Selector + Technical Inspector)
@@ -452,15 +835,13 @@
 
     var canvas = el("canvas", "hw-sim-canvas");
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Tenstorrent QuietBox 2 4x Blackhole P300c 하드웨어 매핑 인터랙티브 시뮬레이션");
 
     var blockNav = el("div", "hw-sim-block-nav");
     blockNav.setAttribute("role", "tablist");
-    blockNav.setAttribute("aria-label", "하드웨어 블록 선택");
 
     var blockBtnMap = {};
     BLOCK_ORDER.forEach(function (blockId) {
-      var comp = data.components[blockId];
+      var comp = getData().components[blockId];
       var btn = el("button", "hw-sim-block-btn", comp.shortLabel);
       btn.type = "button";
       btn.setAttribute("role", "tab");
@@ -486,20 +867,16 @@
 
     var specList = el("dl", "hw-sim-spec-list");
     var inspRefs = {};
-    [
-      { key: "stageRole", label: "현재 단계 동작" },
-      { key: "workload", label: "선택 워크로드 경로" },
-      { key: "specs", label: "검증 하드웨어 제원" },
-      { key: "memoryMath", label: "메모리 · 통신 수식" },
-      { key: "bottleneck", label: "병목 및 설계 근거" }
-    ].forEach(function (row) {
+    var inspLabelRefs = {};
+    ["stageRole", "workload", "specs", "memoryMath", "bottleneck"].forEach(function (key) {
       var wrap = el("div", "hw-sim-spec-row");
-      var dt = el("dt", null, row.label);
+      var dt = el("dt", null, "");
       var dd = el("dd", "tabular", "");
       wrap.appendChild(dt);
       wrap.appendChild(dd);
       specList.appendChild(wrap);
-      inspRefs[row.key] = dd;
+      inspLabelRefs[key] = dt;
+      inspRefs[key] = dd;
     });
 
     inspector.appendChild(inspHead);
@@ -574,7 +951,6 @@
     }
 
     function hitTest(lx, ly) {
-      // Check eth first since it overlaps the top center of the board frame
       var order = ["eth", "cpu", "ddr5", "pcie", "l1noc", "tensix", "gddr6"];
       for (var i = 0; i < order.length; i++) {
         var id = order[i];
@@ -610,19 +986,62 @@
       if (hit) selectBlock(hit);
     });
 
-    // State mutators
+    // State accessors
     function getActiveStage() {
-      return data.stages.find(function (s) { return s.id === state.stageId; }) || data.stages[4];
+      var d = getData();
+      return d.stages.find(function (s) { return s.id === state.stageId; }) || d.stages[4];
     }
 
     function getActiveWorkload() {
-      return data.workloads.find(function (w) { return w.id === state.flowId; }) || data.workloads[0];
+      var d = getData();
+      return d.workloads.find(function (w) { return w.id === state.flowId; }) || d.workloads[0];
+    }
+
+    function syncLanguageLabels() {
+      var d = getData();
+      var ui = getUI();
+
+      stageTabs.setAttribute("aria-label", ui.stageTabsAria);
+      flowTabs.setAttribute("aria-label", ui.flowTabsAria);
+      speedGroup.setAttribute("aria-label", ui.speedGroupAria);
+      canvas.setAttribute("aria-label", ui.canvasAria);
+      blockNav.setAttribute("aria-label", ui.blockNavAria);
+
+      d.stages.forEach(function (st) {
+        if (stageLabelMap[st.id]) stageLabelMap[st.id].textContent = st.shortLabel;
+        if (stageValMap[st.id]) stageValMap[st.id].textContent = st.tokAvg + " tok/s";
+      });
+
+      d.workloads.forEach(function (wl) {
+        if (flowBtnMap[wl.id]) flowBtnMap[wl.id].textContent = wl.shortLabel;
+      });
+
+      BLOCK_ORDER.forEach(function (blockId) {
+        var comp = d.components[blockId];
+        if (blockBtnMap[blockId] && comp) {
+          blockBtnMap[blockId].textContent = comp.shortLabel;
+        }
+      });
+
+      stepBtn.textContent = ui.step;
+
+      Object.keys(metricLabelRefs).forEach(function (key) {
+        metricLabelRefs[key].textContent = ui.telemetry[key];
+      });
+
+      Object.keys(inspLabelRefs).forEach(function (key) {
+        inspLabelRefs[key].textContent = ui.inspector[key];
+      });
     }
 
     function syncUI() {
+      var d = getData();
+      var ui = getUI();
       var st = getActiveStage();
       var wl = getActiveWorkload();
-      var comp = data.components[state.selectedBlock] || data.components.tensix;
+      var comp = d.components[state.selectedBlock] || d.components.tensix;
+
+      syncLanguageLabels();
 
       Object.keys(stageBtnMap).forEach(function (id) {
         var active = id === state.stageId;
@@ -654,18 +1073,18 @@
         b.setAttribute("tabindex", active ? "0" : "-1");
       });
 
-      playBtn.textContent = state.isPlaying ? "일시정지" : "재생";
+      playBtn.textContent = state.isPlaying ? ui.pause : ui.play;
       playBtn.setAttribute("aria-pressed", state.isPlaying ? "true" : "false");
 
       // Telemetry strip
       metricRefs.throughput.textContent = st.tokAvg + " / " + st.tokPeak + " tok/s";
-      metricRefs.throughput.classList.toggle("is-accent", state.stageId === "tp4_m82" || state.stageId === "tp4_m72");
-      metricRefs.throughput.classList.toggle("is-warn", state.stageId === "cpu" || state.stageId === "hybrid");
+      metricRefs.throughput.parentNode.classList.toggle("hw-sim-metric--accent", state.stageId === "tp4_m82" || state.stageId === "tp4_m72");
+      metricRefs.throughput.parentNode.classList.toggle("hw-sim-metric--warn", state.stageId === "cpu" || state.stageId === "hybrid");
       metricRefs.cores.textContent = st.activeCores;
       metricRefs.gddr.textContent = st.gddrResidency;
       metricRefs.pcie.textContent = st.pcieState;
       metricRefs.bottleneck.textContent = st.bottleneck;
-      metricRefs.bottleneck.classList.toggle("is-warn", state.stageId === "cpu" || state.stageId === "hybrid" || state.stageId === "pp4");
+      metricRefs.bottleneck.parentNode.classList.toggle("hw-sim-metric--warn", state.stageId === "cpu" || state.stageId === "hybrid" || state.stageId === "pp4");
 
       // Inspector
       inspTitle.textContent = comp.title;
@@ -675,6 +1094,13 @@
       inspRefs.specs.textContent = comp.specs;
       inspRefs.memoryMath.textContent = comp.memoryMath;
       inspRefs.bottleneck.textContent = comp.bottleneck;
+    }
+
+    function setLang(lang) {
+      var next = normalizeLang(lang);
+      state.lang = next;
+      syncUI();
+      renderFrame();
     }
 
     function setStage(id) {
@@ -687,7 +1113,6 @@
     function setFlow(id) {
       if (!flowBtnMap[id]) return;
       state.flowId = id;
-      // Focus relevant hardware block when switching special workloads so user sees immediate detail
       if (id === "engram") state.selectedBlock = "ddr5";
       else if (id === "slot") state.selectedBlock = "ddr5";
       else if (id === "vision") state.selectedBlock = "cpu";
@@ -696,7 +1121,7 @@
     }
 
     function selectBlock(id) {
-      if (!data.components[id]) return;
+      if (!getData().components[id]) return;
       state.selectedBlock = id;
       syncUI();
       renderFrame();
@@ -758,7 +1183,7 @@
       }
     }
 
-    function drawHostPlane(t) {
+    function drawHostPlane(t, cText) {
       var stId = state.stageId;
       var flId = state.flowId;
 
@@ -768,19 +1193,17 @@
 
       ctx.fillStyle = PALETTE.ink;
       ctx.font = "700 12.5px " + FONT_DISPLAY;
-      ctx.fillText("Host CPU · Ryzen 7 9700X (Zen 5)", 28, 34);
+      ctx.fillText(cText.cpuTitle, 28, 34);
 
       ctx.fillStyle = PALETTE.inkMuted;
       ctx.font = "500 10.5px " + FONT_SANS;
       var cpuSub = stId === "cpu"
-        ? "8C/16T AVX-512 전체 추론 (45.3 GB/s 벽)"
+        ? cText.cpuSubCpu
         : (stId === "hybrid"
-          ? "희소 MoE CPU 레인 + BAR4 스톨 위험"
+          ? cText.cpuSubHybrid
           : (stId === "pp4"
-            ? "청크 프리필(T>16) CPU 병목 · 1K TTFT 143.09 s"
-            : (flId === "vision"
-              ? "물리코어 0..7 고정 비전 인코딩 (1,021 ms)"
-              : "CSA2 어텐션 · mHC · AVX-512 AR (2.12 us)")));
+            ? cText.cpuSubPp4
+            : (flId === "vision" ? cText.cpuSubVision : cText.cpuSubTp4)));
       ctx.fillText(cpuSub, 28, 50);
 
       // 8 Physical Core Load Meters (C0..C7) + Aux (C11..15)
@@ -829,7 +1252,7 @@
       ctx.fillText("C11..15", 313, 74);
       ctx.fillText("AR/Pipe", 313, 84);
       ctx.fillStyle = PALETTE.inkDim;
-      ctx.fillText("분리피닝", 313, 99);
+      ctx.fillText(cText.cpuAuxPin, 313, 99);
       ctx.textAlign = "left";
 
       // CPU <-> DDR5 Bridge
@@ -853,13 +1276,13 @@
 
       ctx.fillStyle = PALETTE.ink;
       ctx.font = "700 12.5px " + FONT_DISPLAY;
-      ctx.fillText("Host DDR5-5600 RAM (249.3 GiB 가용 · 실측 45.3 GB/s)", 380, 34);
+      ctx.fillText(cText.ddrTitle, 380, 34);
 
       ctx.fillStyle = PALETTE.inkMuted;
-      ctx.font = "500 10.5px " + FONT_SANS;
-      ctx.fillText("Engram 103.0 GiB · 런타임/KV ~43.4 GiB · 비전 494 MiB · 256K 슬롯 0.25 GB · 여유 101.86 GiB", 380, 50);
+      ctx.font = "500 10.2px " + FONT_SANS;
+      ctx.fillText(cText.ddrSub, 380, 50);
 
-      // Partitioned Live DDR5 Memory Bar (x=380..872, w=492, h=28)
+      // Partitioned Live DDR5 Memory Bar (x=380..872, w=492, h=26)
       var barX = 380;
       var barY = 60;
       var barW = 492;
@@ -868,13 +1291,12 @@
       var wRun = Math.round(barW * (43.4 / 249.3));     // ~86 px
       var wVis = 10; // emphasized sliver for 494 MiB visibility
       var wSlot = 26; // visual slot pool band (16 GiB cap)
-      var wFree = barW - wEngram - wRun - wVis - wSlot;
+      var wFree = barW - wEngram - wRun - wVis - wSlot; // ~167 px
 
       // Engram segment
       ctx.fillStyle = flId === "engram" ? PALETTE.cobaltDeep : PALETTE.engramBar;
       ctx.fillRect(barX, barY, wEngram, barH);
       if (flId === "engram") {
-        // Scanning n-gram lookup beam
         var scanX = barX + ((t * 140) % (wEngram - 14));
         ctx.fillStyle = PALETTE.cobalt;
         ctx.fillRect(scanX, barY + 2, 12, barH - 4);
@@ -912,23 +1334,23 @@
       ctx.strokeRect(barX + wEngram + wRun + wVis + wSlot + 1.5, barY + 0.5, wFree - 2, barH - 1);
       ctx.setLineDash([]);
       ctx.fillStyle = PALETTE.cobalt;
-      ctx.font = "600 10.5px " + FONT_SANS;
+      ctx.font = "600 10px " + FONT_SANS;
       ctx.textAlign = "center";
-      ctx.fillText("여유 101.86 GiB (swap 0.01G)", barX + wEngram + wRun + wVis + wSlot + wFree / 2, barY + 16);
+      ctx.fillText(cText.ddrFreeBar, barX + wEngram + wRun + wVis + wSlot + wFree / 2, barY + 16);
       ctx.textAlign = "left";
 
       // Compact sub-labels below bar (non-overlapping)
       ctx.fillStyle = PALETTE.inkDim;
       ctx.font = "500 9.5px " + FONT_SANS;
-      ctx.fillText("196.6B 1행 희소 조회", barX + 2, 102);
+      ctx.fillText(cText.ddrSubLeft, barX + 2, 102);
       ctx.textAlign = "center";
-      ctx.fillText("ViT 494M · 256K 슬롯 0.25G", barX + wEngram + wRun + 22, 102);
+      ctx.fillText(cText.ddrSubMid, barX + wEngram + wRun + 22, 102);
       ctx.textAlign = "right";
       ctx.fillText("249.3 GiB", barX + barW, 102);
       ctx.textAlign = "left";
     }
 
-    function drawPcieFabric(t) {
+    function drawPcieFabric(t, cText) {
       var stId = state.stageId;
       var flId = state.flowId;
       var congested = stId === "hybrid";
@@ -936,23 +1358,21 @@
       drawPanelFrame(16, 128, 868, 64, "pcie", congested ? PALETTE.vermilionBright : PALETTE.cobalt);
 
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 11.5px " + FONT_DISPLAY;
-      ctx.fillText("MEMORY FLOW · 4x 독립 PCIe Gen4 x4 루트 포트 DMA (~6.0 GB/s/칩 · 합산 ~24 GB/s)", 28, 145);
+      ctx.font = "700 11.2px " + FONT_DISPLAY;
+      ctx.fillText(cText.pcieTitle, 28, 145);
 
       ctx.textAlign = "right";
       ctx.fillStyle = congested ? PALETTE.vermilionBright : PALETTE.cobalt;
-      ctx.font = "600 10.5px " + FONT_SANS;
+      ctx.font = "600 10.2px " + FONT_SANS;
       var pcieTag = stId === "cpu"
-        ? "유휴 (CPU 단독 실행)"
+        ? cText.pcieCpu
         : (stId === "hybrid"
-          ? "BAR4 18ms 콜드 미스 스톨 경고 (MMIO 50~150 MB/s 금지)"
+          ? cText.pcieHybrid
           : (stId === "pp4"
-            ? "직렬 파이프라인 핸드오프 (1칩/시점)"
+            ? cText.pciePp4
             : (flId === "slot"
-              ? "Host DDR5 0.24 s 슬롯 복원 (PCIe 최소 부하)"
-              : (flId === "vision"
-                ? "비전 토큰 임베딩만 4칩 주입 (0 MiB GDDR6)"
-                : "Zero-Copy 핀드 DMA + Zen 5 AVX-512 4-way AllReduce (11.3 ms = 0.2%)"))));
+              ? cText.pcieSlot
+              : (flId === "vision" ? cText.pcieVision : cText.pcieTp4))));
       ctx.fillText(pcieTag, 872, 145);
       ctx.textAlign = "left";
 
@@ -967,7 +1387,6 @@
       ctx.fillText("DDR IN", 28, yIn + 3);
       ctx.fillText("DDR OUT", 28, yOut + 3);
 
-      // Base track lines
       ctx.strokeStyle = PALETTE.lineDark;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -977,14 +1396,12 @@
       ctx.lineTo(laneX2, yOut);
       ctx.stroke();
 
-      // Static directional arrow heads (always visible, vital for reduced motion)
       var laneColor = stId === "cpu"
         ? PALETTE.inkDim
         : (congested ? PALETTE.vermilionBright : PALETTE.cobalt);
       drawArrowHead(ctx, laneX2 - 4, yIn, 0, 5, laneColor);
       drawArrowHead(ctx, laneX1 + 4, yOut, Math.PI, 5, laneColor);
 
-      // Animated telemetry packets matching stage physics
       if (stId !== "cpu") {
         var packetCount = congested ? 18 : (stId === "pp4" ? 4 : (stId === "tp4_m82" ? 10 : 8));
         var speedMul = congested ? 55 : (stId === "pp4" ? 95 : 175);
@@ -1008,7 +1425,7 @@
         }
       }
 
-      // 4 Vertical Root-Port Drop Connectors from PCIe Bus into BH0..BH3
+      // 4 Vertical Root-Port Drop Connectors into BH0..BH3
       var chipCenters = [123, 333, 567, 777];
       var activePPChip = Math.floor(t * 1.1) % 4;
       chipCenters.forEach(function (cx, idx) {
@@ -1024,13 +1441,12 @@
       });
     }
 
-    function drawCorePlane(t) {
+    function drawCorePlane(t, cText) {
       var stId = state.stageId;
       var flId = state.flowId;
       var activePPChip = Math.floor(t * 1.1) % 4;
       var isTP4 = stId === "tp4_m72" || stId === "tp4_m82";
 
-      // Outer Board 0 & Board 1 Frames
       var boardConfigs = [
         { label: "Board 0 · P300c #0 (BH0 + BH1)", x: 16, w: 426, align: "left" },
         { label: "Board 1 · P300c #1 (BH2 + BH3)", x: 458, w: 426, align: "right" }
@@ -1055,10 +1471,10 @@
         }
       });
 
-      // Physical 400G Ethernet Ring Bridge between Board 0 & Board 1 (x=356..544, y=204..228)
+      // Physical 400G Ethernet Ring Bridge (x=348..552, w=204, y=204..226)
       var ethSel = state.selectedBlock === "eth";
       var ethHov = state.hoveredBlock === "eth";
-      roundRectPath(ctx, 356, 204, 188, 22, 3);
+      roundRectPath(ctx, 348, 204, 204, 22, 3);
       ctx.fillStyle = ethSel ? "rgba(99, 155, 255, 0.18)" : PALETTE.surfaceDeep;
       ctx.fill();
       ctx.strokeStyle = ethSel ? PALETTE.cobalt : (ethHov ? PALETTE.lineBright : PALETTE.lineDark);
@@ -1070,10 +1486,9 @@
       ctx.fillStyle = ethSel ? PALETTE.cobalt : PALETTE.inkDim;
       ctx.font = "600 9.5px " + FONT_DISPLAY;
       ctx.textAlign = "center";
-      ctx.fillText("400G ETH Ring · 787 GB/s (OCP 대기)", 450, 218);
+      ctx.fillText(cText.ethBadge, 450, 218);
       ctx.textAlign = "left";
 
-      // Draw each of the 4 Blackhole ASICs (BH0..BH3)
       var chipXs = [28, 238, 470, 680];
       var chipW = 194;
       var chipY = 230;
@@ -1094,7 +1509,6 @@
         var cx = chipXs[chipIdx];
         var chipActive = isTP4 || (stId === "pp4" && chipIdx === activePPChip) || (stId === "hybrid");
 
-        // Chip Header Bar
         roundRectPath(ctx, cx, chipY, chipW, 158, 3);
         ctx.fillStyle = PALETTE.surfaceDeep;
         ctx.fill();
@@ -1123,7 +1537,7 @@
         ctx.fillText(chipMetric, cx + chipW - 8, chipY + 15);
         ctx.textAlign = "left";
 
-        // 12 x 10 = 120 Tensix Core Starfield Matrix!
+        // 12 x 10 = 120 Tensix Core Starfield Matrix
         var gridX = cx + 8;
         var gridY = chipY + 23;
         var cols = 12;
@@ -1133,7 +1547,6 @@
         var gapX = 3;
         var gapY = 3;
 
-        // DSpark-3 burst cadence wave in M8.2
         var dsparkPulse = (stId === "tp4_m82" && flId === "decode")
           ? Math.max(0, Math.sin(t * 7.5))
           : 0;
@@ -1162,17 +1575,14 @@
                 cellColor = PALETTE.cobalt;
                 lum = 0.45 + 0.55 * wave;
               } else {
-                // Dim pipeline bubble
                 lum = 0.09;
               }
             } else if (stId === "tp4_m72") {
-              // Synchronized 480-core NoC0 multicast sweep + 36-tile SFPU
               var mcastWave = 0.5 + 0.5 * Math.sin(t * 7.2 - (c * 0.32 + r * 0.28));
               var isSfpuZone = r >= 7 && c < 12;
               cellColor = (isSfpuZone && mcastWave > 0.72) ? PALETTE.tealAccent : PALETTE.cobalt;
               lum = 0.42 + 0.58 * mcastWave;
             } else if (stId === "tp4_m82") {
-              // Ultra-dense lockstep 480-core FPU/SFPU + DSpark-3 burst
               var lockWave = 0.5 + 0.5 * Math.sin(t * 9.5 - (c * 0.28 + r * 0.24));
               var isHotRow = (r < 3 && flId === "engram") || (r >= 7 && dsparkPulse > 0.65);
               cellColor = isHotRow ? PALETTE.tealAccent : PALETTE.cobalt;
@@ -1193,7 +1603,7 @@
           }
         }
 
-        // On-Chip L1 SRAM & Dual 2D Torus NoC Bar (directly below Starfield, y=396..436)
+        // On-Chip L1 SRAM & Dual 2D Torus NoC Bar (y=396..434)
         var l1Y = 396;
         var l1Sel = state.selectedBlock === "l1noc";
         roundRectPath(ctx, cx, l1Y, chipW, 38, 3);
@@ -1209,16 +1619,15 @@
 
         ctx.textAlign = "right";
         ctx.fillStyle = chipActive ? PALETTE.ink : PALETTE.inkDim;
-        ctx.font = "600 9px " + FONT_SANS;
+        ctx.font = "600 8.8px " + FONT_SANS;
         var l1Note = stId === "tp4_m82"
-          ? "896K 3-배치 핑퐁"
+          ? cText.l1M82
           : (stId === "tp4_m72"
-            ? "448K 슈퍼웨이브"
-            : (chipActive ? "5-RISC-V 언팩" : "대기"));
+            ? cText.l1M72
+            : (chipActive ? cText.l1Active : cText.l1Idle));
         ctx.fillText(l1Note, cx + chipW - 7, l1Y + 14);
         ctx.textAlign = "left";
 
-        // L1 Fill Gauge
         ctx.fillStyle = PALETTE.tileIdle;
         ctx.fillRect(cx + 7, l1Y + 21, chipW - 14, 10);
         if (chipActive) {
@@ -1226,14 +1635,12 @@
           var fillW = Math.round((chipW - 14) * l1FillRatio);
           ctx.fillStyle = stId === "hybrid" ? PALETTE.vermilion : PALETTE.cobaltDeep;
           ctx.fillRect(cx + 7, l1Y + 21, fillW, 10);
-          // Moving NoC prefetch cursor
           var cursorX = cx + 7 + ((t * 95 + chipIdx * 23) % Math.max(12, fillW - 10));
           ctx.fillStyle = PALETTE.cobalt;
           ctx.fillRect(cursorX, l1Y + 21, 10, 10);
         }
       }
 
-      // Sequential handoff arrow indicator in PP=4 mode
       if (stId === "pp4") {
         var fromX = chipXs[activePPChip] + chipW - 2;
         if (activePPChip < 3) {
@@ -1249,7 +1656,7 @@
       }
     }
 
-    function drawGddrCastle(t) {
+    function drawGddrCastle(t, cText) {
       var stId = state.stageId;
       var activePPChip = Math.floor(t * 1.1) % 4;
       var isTP4 = stId === "tp4_m72" || stId === "tp4_m82";
@@ -1257,28 +1664,26 @@
       drawPanelFrame(16, 458, 868, 152, "gddr6");
 
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 12px " + FONT_DISPLAY;
-      ctx.fillText("MEMORY CASTLE · 128 GiB GDDR6 (2,048 GB/s · BFP2_b 유효 9.87 TB/s)", 28, 476);
+      ctx.font = "700 11.8px " + FONT_DISPLAY;
+      ctx.fillText(cText.gddrTitle, 28, 476);
 
       ctx.textAlign = "right";
       ctx.fillStyle = (stId === "cpu" || stId === "hybrid") ? PALETTE.vermilionBright : PALETTE.cobalt;
-      ctx.font = "600 10.5px " + FONT_SANS;
+      ctx.font = "600 10.2px " + FONT_SANS;
       var castleTag = stId === "cpu"
-        ? "0.00 / 127.50 GiB (미사용)"
+        ? cText.gddrCpu
         : (stId === "hybrid"
-          ? "~15 GiB Dense만 적재 · 라우팅 전문가 0%"
-          : (stId === "pp4"
-            ? "127.40 GiB 상주 · 1칩(512 GB/s) 순차 읽기"
-            : "127.40 / 127.50 GiB (99.92%) · 비전 0 MiB"));
+          ? cText.gddrHybrid
+          : (stId === "pp4" ? cText.gddrPp4 : cText.gddrTp4));
       ctx.fillText(castleTag, 872, 476);
       ctx.textAlign = "left";
 
-      // Legend Row (y=493)
+      // Legend Row (y=493) with guaranteed horizontal spacing in EN & KO
       var legItems = [
-        { label: "COLD BH-TQ1_75 (23.40G/칩 · 12,916 exp)", color: PALETTE.coldBar, x: 28 },
-        { label: "HOT BFP2_b (7.28G/칩 · 2,828 exp)", color: PALETTE.hotBar, x: 288 },
-        { label: "Dense BFP4_b + 스크래치 (1.16G/칩)", color: PALETTE.denseBar, x: 512 },
-        { label: "Vision 0 MiB", color: PALETTE.tealAccent, x: 742 }
+        { label: cText.legCold, color: PALETTE.coldBar, x: 28 },
+        { label: cText.legHot, color: PALETTE.hotBar, x: 275 },
+        { label: cText.legDense, color: PALETTE.denseBar, x: 495 },
+        { label: cText.legVision, color: PALETTE.tealAccent, x: 718 }
       ];
       legItems.forEach(function (it) {
         ctx.fillStyle = it.color;
@@ -1288,7 +1693,6 @@
         ctx.fillText(it.label, it.x + 13, 493);
       });
 
-      // 4 Per-Chip GDDR6 Castle Columns aligned directly underneath BH0..BH3!
       var chipXs = [28, 238, 470, 680];
       var chipW = 194;
 
@@ -1296,7 +1700,6 @@
         var cx = chipXs[i];
         var readingNow = isTP4 || (stId === "pp4" && i === activePPChip) || (stId === "hybrid");
 
-        // Animated vertical GDDR6 -> Tensix read lane connecting Memory Castle up to L1/Tensix!
         var laneX = cx + chipW / 2;
         ctx.strokeStyle = readingNow
           ? (stId === "hybrid" ? PALETTE.vermilion : PALETTE.cobalt)
@@ -1308,7 +1711,6 @@
         ctx.stroke();
         drawArrowHead(ctx, laneX, 445, -Math.PI / 2, 4.5, readingNow ? PALETTE.cobalt : PALETTE.lineDark);
 
-        // Per-chip castle container
         roundRectPath(ctx, cx, 504, chipW, 94, 3);
         ctx.fillStyle = PALETTE.surfaceDeep;
         ctx.fill();
@@ -1316,7 +1718,6 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Chip label & occupancy
         ctx.fillStyle = PALETTE.ink;
         ctx.font = "700 10.5px " + FONT_DISPLAY;
         ctx.fillText("BH" + i + " GDDR6", cx + 8, 520);
@@ -1330,7 +1731,6 @@
         ctx.fillText(occText, cx + chipW - 8, 520);
         ctx.textAlign = "left";
 
-        // Segmented Memory Castle Bar (x=cx+8, w=178, h=22)
         var bx = cx + 8;
         var by = 528;
         var bw = chipW - 16;
@@ -1344,9 +1744,9 @@
           ctx.fillStyle = PALETTE.denseBar;
           ctx.fillRect(bx, by, wHyb, bh);
         } else if (stId === "pp4" || isTP4) {
-          var wCold = Math.round(bw * (23.40 / 31.875)); // 131 px
-          var wHot = Math.round(bw * (7.28 / 31.875));   // 41 px
-          var wDense = bw - wCold - wHot;                // 6 px
+          var wCold = Math.round(bw * (23.40 / 31.875));
+          var wHot = Math.round(bw * (7.28 / 31.875));
+          var wDense = bw - wCold - wHot;
 
           ctx.fillStyle = PALETTE.coldBar;
           ctx.fillRect(bx, by, wCold, bh);
@@ -1357,7 +1757,6 @@
           ctx.fillStyle = PALETTE.denseBar;
           ctx.fillRect(bx + wCold + wHot, by, wDense, bh);
 
-          // Animated memory channel read sweep when actively streaming
           if (readingNow) {
             var sweepX = bx + ((t * 110 + i * 37) % (bw - 18));
             ctx.fillStyle = "rgba(242, 245, 249, 0.35)";
@@ -1376,19 +1775,21 @@
           ctx.fillRect(chX, 557, 19, 8);
         }
 
-        // Bandwidth & residency footer inside chip castle
         ctx.fillStyle = PALETTE.inkDim;
-        ctx.font = "500 9.5px " + FONT_SANS;
+        ctx.font = "500 9.2px " + FONT_SANS;
         var chNote = stId === "cpu"
-          ? "8채널 대기 (0 GB/s)"
+          ? cText.chCpu
           : (stId === "hybrid"
-            ? "Dense BFP8_b · 0 전문가"
-            : (readingNow ? "8ch x 4,080 MiB · 512 GB/s 활성" : "8ch 상주 · 버블 대기 (0 GB/s)"));
+            ? cText.chHybrid
+            : (readingNow ? cText.chActive : cText.chBubble));
         ctx.fillText(chNote, cx + 8, 580);
 
         ctx.fillStyle = PALETTE.inkMuted;
-        ctx.font = "600 9px " + FONT_SANS;
-        ctx.fillText("Vision: 0 MiB · CPU Exp: 0", cx + 8, 592);
+        ctx.font = "600 8.8px " + FONT_SANS;
+        var chFoot = stId === "cpu"
+          ? cText.chFootCpu
+          : (stId === "hybrid" ? cText.chFootHybrid : cText.chFootResident);
+        ctx.fillText(chFoot, cx + 8, 592);
       }
     }
 
@@ -1396,19 +1797,19 @@
       if (state.destroyed || !ctx) return;
       var scaleX = canvas.width / LOGICAL_W;
       var scaleY = canvas.height / LOGICAL_H;
+      var cText = getUI().canvas;
 
       ctx.save();
       ctx.scale(scaleX, scaleY);
 
-      // Matte Obsidian Canvas Stage Ground
       ctx.fillStyle = PALETTE.obsidian;
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
       var t = state.simTime;
-      drawHostPlane(t);
-      drawPcieFabric(t);
-      drawCorePlane(t);
-      drawGddrCastle(t);
+      drawHostPlane(t, cText);
+      drawPcieFabric(t, cText);
+      drawCorePlane(t, cText);
+      drawGddrCastle(t, cText);
 
       ctx.restore();
     }
@@ -1432,7 +1833,6 @@
       }
     }
 
-    // Listen for live prefers-reduced-motion changes
     if (reducedMedia && typeof reducedMedia.addEventListener === "function") {
       reducedMedia.addEventListener("change", function (e) {
         isReducedMotion = params.get("reducedMotion") === "1" || e.matches;
@@ -1448,7 +1848,6 @@
       });
     }
 
-    // Initial sync, sizing, and loop start
     syncUI();
     resizeCanvas();
     if (state.isPlaying) {
@@ -1456,12 +1855,24 @@
     }
 
     return {
+      setLang: setLang,
+      getLang: function () { return state.lang; },
       setStage: setStage,
       setFlow: setFlow,
       selectBlock: selectBlock,
       step: stepCycle,
       togglePlay: togglePlay,
       setSpeed: setSpeed,
+      getState: function () {
+        return {
+          lang: state.lang,
+          stageId: state.stageId,
+          flowId: state.flowId,
+          selectedBlock: state.selectedBlock,
+          isPlaying: state.isPlaying,
+          speed: state.speed
+        };
+      },
       destroy: function () {
         state.destroyed = true;
         if (rafId) cancelAnimationFrame(rafId);

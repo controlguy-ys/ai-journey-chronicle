@@ -11,6 +11,15 @@
   border-bottom-color: var(--line-dark);
 }
 
+.site-header.is-scrolled-dark .lang-switch {
+  border-color: var(--line-dark);
+  background-color: var(--bg-obsidian-soft);
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+
 /* ==========================================================================
    Full-Bleed Obsidian Hero (bleeds to y = 0, joins seamlessly into #simulator)
    ========================================================================== */
