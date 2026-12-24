@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 인프라 삽질 연대기 및 기술적 진보</title>
+  <meta name="description" content="단일 워크스테이션에서 통합 메모리 장벽, 1M 컨텍스트 프리필 병목, 748.5B MoE 가상 1-GPU TP=4 베어메탈 추론까지 돌파한 10개월의 로컬 AI 엔지니어링 연대기와 심층 리서치 기록입니다.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230C1117'/%3E%3Cpath d='M8 22L16 10l8 12' fill='none' stroke='%23639BFF' stroke-width='2.5' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#chronicle">본문으로 건너뛰기</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="site-wordmark" href="#hero">AI 인프라 연대기</a>
+      <nav class="site-nav" aria-label="주요 섹션 이동">
+        <a href="#chronicle">삽질 연대기</a>
+        <a href="#progression">기술적 진보</a>
+        <a href="#explorer">아키텍처 탐색</a>
+        <a href="#huggingface">허깅페이스</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Opening Full-Bleed 2.5D Depth Cover -->
+    <section class="hero-section" id="hero" aria-label="연대기 소개">
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hero-layer hero-layer-scene" data-parallax-scene>
+          <img src="./assets/hero_scene.jpg" alt="" width="1344" height="756" fetchpriority="high">
+        </div>
+        <div class="hero-layer hero-layer-fg" data-parallax-fg>
+          <img src="./assets/hero_fg_silhouette.png" alt="" width="1344" height="756">
+        </div>
+      </div>
+
+      <div class="container hero-copy-wrap">
+        <div class="hero-copy" data-parallax-copy>
+          <h1 class="hero-title">바닥에서 748.5B 베어메탈까지, 로컬 AI 인프라 삽질 연대기</h1>
+          <p class="hero-subtitle">단일 워크스테이션에서 통합 메모리 장벽과 1M 프리필 병목, 4칩 가상 <span class="nowrap">1-GPU</span> TP=4를 돌파한 10개월의 시행착오와 실측 기록입니다.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#chronicle">연대기 읽기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chronological War Stories & Interactive Era Filter -->
+    <section class="editorial-section" id="chronicle" aria-labelledby="chronicle-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="chronicle-heading">10개월의 시행착오와 실리콘 돌파 연대기</h2>
+          <p>초기 산업용 안전 게이트와 통합 메모리 대역폭 장벽에서 시작해 2-노드 거버넌스, 1M 베어메탈 프리필, 748.5B 가상 1-GPU TP=4에 이르기까지 모든 막다른 길과 원인 해부를 시간순으로 기록했습니다.</p>
+        </div>
+
+        <div class="segment-nav" id="era-tablist" role="tablist" aria-label="연대기 시대 필터"></div>
+
+        <div class="era-stack" id="era-stack" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Technical Progression: Subtractive SVGs, Native HTML Tables & Deep Research -->
+    <section class="editorial-section editorial-section--surface" id="progression" aria-labelledby="progression-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="progression-heading">실측 수치와 1차 문헌으로 검증한 기술적 진보</h2>
+          <p>단순한 옵션 조정이 아니라 메모리 대역폭 물리 상한, 초장문 프리필 동기화 병목, 초저비트 MoE 상주, 이벤트 기반 지식 메모리라는 최신 시스템 AI 과제에 정면으로 답한 결과를 정리했습니다.</p>
+        </div>
+
+        <figure class="visual-figure" data-reveal>
+          <div class="visual-canvas">
+            <img src="./assets/chart_trial_breakthrough.svg" alt="DeepSeek-V4.1-Flash 748.5B 모델의 CPU 3.49 tok/s에서 가상 1-GPU TP=4 116.66 avg / 153.43 peak tok/s까지의 단계별 디코드 진화 차트" width="960" height="540">
+          </div>
+          <figcaption class="visual-caption">
+            DeepSeek-V4.1-Flash-1214 (748.5B MoE)의 단계별 실측 디코드 진화. 스핀 경합 퇴행(0.92 tok/s)과 PP=4 직렬 버블(14.85 tok/s)을 넘어 대칭 TP=4 M8.2-v3 + Wave 5B로 평균 116.66 tok/s(피크 153.43 tok/s, LiteLLM 경유 119.54 / 157.40 tok/s)에 도달했습니다.
+          </figcaption>
+        </figure>
+
+        <figure class="visual-figure" data-reveal>
+          <div class="visual-canvas">
+            <img src="./assets/chart_context_throughput.svg" alt="Qwen4-35B-A3B 1M 컨텍스트 프리필의 497.60초에서 58.35초 콜드 및 3.39초 호스트 RAM 프리픽스 캐시 복원까지의 TTFT 단축 차트" width="960" height="580">
+          </div>
+          <figcaption class="visual-caption">
+            Qwen4-35B-A3B 1M 토큰 프리필 TTFT 단축 과정. 480-스레드 Jensen 배리어 제거(sync_bar 43.85 -> 2.57 s), 청크 7,680 균등화, 1,325 MHz DVFS, 8채널 디바이스 주도 PCIe DMA로 콜드 58.35 s 및 교차 문서 RAM 복원 3.39 s를 달성했습니다.
+          </figcaption>
+        </figure>
+
+        <figure class="visual-figure" data-reveal>
+          <div class="visual-canvas">
+            <img src="./assets/chart_fleet_topology.svg" alt="Spark-Node 중앙 LiteLLM 제어면, QB2-Node 4x Blackhole 중량 추론 노드, Dev-Workstation 5대 라이프사이클 훅 로컬 RAG의 2-노드 하이브리드 토폴로지 다이어그램" width="1000" height="596">
+          </div>
+          <figcaption class="visual-caption">
+            제어면(Spark-Node LiteLLM v1.112.2 OSS), 전용 추론 실리콘(QB2-Node 4x Blackhole P300c), 5대 라이프사이클 훅 로컬 RAG(Dev-Workstation RTX 4070 BGE-M3 + SQLite FTS5)로 분리된 이기종 로컬 AI 플릿 구조.
+          </figcaption>
+        </figure>
+
+        <!-- Native HTML Comparison Table 1: Hardware Bandwidth & Capacity -->
+        <div class="research-block" data-reveal>
+          <h3>데스크톱 및 워크스테이션 로컬 AI 하드웨어 대역폭 비교</h3>
+          <p>자동회귀 디코드는 매 토큰마다 활성 가중치 전체를 읽는 메모리 대역폭 지배 작업입니다. Spark-Node의 128 GB 통합 메모리(273 GB/s)에서 출발해 4칩 분산 GDDR6(합산 2,048 GB/s, 7.5x 이론 상한)의 QB2-Node로 역할을 분리한 물리적 근거입니다.</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">플랫폼</th>
+                  <th scope="col">메모리 용량 및 구조</th>
+                  <th scope="col" class="num">피크 대역폭</th>
+                  <th scope="col">아키텍처 핵심 및 로컬 LLM 특성</th>
+                  <th scope="col">1차 출처</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>NVIDIA DGX Spark (GB10)</td>
+                  <td>128 GB 일관성 통합 메모리 (LPDDR5x, 256-bit)</td>
+                  <td class="num">273 GB/s</td>
+                  <td>1 PFLOP FP4, 최대 200B 적재 강점. 밀집 대형 모델은 대역폭 병목, 소형 활성 MoE 및 게이트웨이·보조 추론에 최적.</td>
+                  <td><a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener noreferrer">NVIDIA 공식</a></td>
+                </tr>
+                <tr>
+                  <td>Tenstorrent QuietBox 2 (2x Blackhole P300c)</td>
+                  <td>128 GB 분산 GDDR6 (32 GB x 4) + 256 GB DDR5</td>
+                  <td class="num">2,048 GB/s (4칩 합산)</td>
+                  <td>480 Tensix 코어, 칩당 512 GB/s. 커스텀 TP=4 커널 완성 시 DGX Spark 대비 7.5x 이론 대역폭 동시 동원.</td>
+                  <td><a href="https://tenstorrent.com/hardware/tt-quietbox" target="_blank" rel="noopener noreferrer">Tenstorrent 공식</a></td>
+                </tr>
+                <tr>
+                  <td>Apple Mac Studio (M3 Ultra)</td>
+                  <td>96 GB - 512 GB 통합 LPDDR5</td>
+                  <td class="num">819 GB/s</td>
+                  <td>512 GB 초대형 모델 단일 적재 강점. 대역폭은 DGX Spark의 3x, RTX 5090의 0.46x 수준.</td>
+                  <td><a href="https://www.apple.com" target="_blank" rel="noopener noreferrer">Apple 공식</a></td>
+                </tr>
+                <tr>
+                  <td>NVIDIA GeForce RTX 5090</td>
+                  <td>32 GB 전용 VRAM (GDDR7, 512-bit)</td>
+                  <td class="num">1,792 GB/s</td>
+                  <td>단일 GPU 최고 대역폭 및 저지연. 32 GB 용량 상한으로 70B+ 또는 256K+ KV 단독 상주 불가.</td>
+                  <td><a href="https://www.nvidia.com" target="_blank" rel="noopener noreferrer">NVIDIA 공식</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">주: 표의 대역폭은 제조사 공식 피크 스펙입니다. 실효 디코드 대역폭은 DRAM 리프레시, 칩 간 통신, KV 읽기에 따라 피크의 60-85%로 형성되며, 투기적 디코딩(DFlash-2/MTP/DSpark-3) 적용 시 1회 가중치 로드로 복수 토큰을 생성해 단순 대역폭 상한을 초과합니다.</p>
+        </div>
+
+        <!-- Native HTML Comparison Table 2: DeepSeek-V4.1-Flash 256K Context Scaling -->
+        <div class="research-block" data-reveal>
+          <h3>748.5B DeepSeek-V4.1-Flash (M8.2-v3 + Wave 5B) 컨텍스트별 실측 스케일링</h3>
+          <p>15,744개 전문가를 128 GiB GDDR6에 100% 상주시킨 상태에서 컨텍스트를 8K에서 256K(32x)로 확장했을 때의 프리필, 디코드, 슬롯 메모리 실측 결과입니다.</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">컨텍스트 길이</th>
+                  <th scope="col" class="num">콜드 TTFT</th>
+                  <th scope="col" class="num">프리필 속도</th>
+                  <th scope="col" class="num">디코드 / 복원</th>
+                  <th scope="col">검증 및 메모리 상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1K</td>
+                  <td class="num">3.59 s</td>
+                  <td class="num">285.2 tok/s</td>
+                  <td class="num">116.66 avg / 153.43 peak</td>
+                  <td>PP=4 1K TTFT(143 s) 대비 39.9x 단축, 0/480 canary PASS</td>
+                </tr>
+                <tr>
+                  <td>4K</td>
+                  <td class="num">11.43 s</td>
+                  <td class="num">358.4 tok/s</td>
+                  <td class="num">슬롯 복원 0.24 - 0.27 s</td>
+                  <td>멀티턴 히트 0.27 s, 교차 대화 슬롯 복원 0.24 s</td>
+                </tr>
+                <tr>
+                  <td>32K</td>
+                  <td class="num">61.77 s</td>
+                  <td class="num">530.5 tok/s</td>
+                  <td class="num">85.65 tok/s</td>
+                  <td>안정적 장문 코딩 세션 처리 구간</td>
+                </tr>
+                <tr>
+                  <td>64K</td>
+                  <td class="num">125.46 s</td>
+                  <td class="num">522.4 tok/s</td>
+                  <td class="num">82.14 tok/s</td>
+                  <td>호스트 슬롯 파킹 점유 0.07 GB</td>
+                </tr>
+                <tr>
+                  <td>128K</td>
+                  <td class="num">273.27 s</td>
+                  <td class="num">479.6 tok/s</td>
+                  <td class="num">76.63 tok/s</td>
+                  <td>호스트 슬롯 파킹 점유 0.13 GB</td>
+                </tr>
+                <tr>
+                  <td>256K</td>
+                  <td class="num">636.65 s</td>
+                  <td class="num">411.7 tok/s</td>
+                  <td class="num">62.99 tok/s</td>
+                  <td>7/7 Needle PASS, 슬롯 0.25 GB, 잔여 RAM 101.86 GiB (swap 0.01 GiB)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Native HTML Comparison Table 3: Prefix Caching & 0-VRAM Offload -->
+        <div class="research-block" data-reveal>
+          <h3>프리픽스 캐싱 및 0-VRAM 오프로드 아키텍처 비교</h3>
+          <p>초장문 컨텍스트와 멀티모달 요청이 동시에 들어올 때 가속기 메모리를 지키면서 Warm TTFT를 낮추는 대표 추론 엔진들과 본 베어메탈 설계의 차이를 비교했습니다.</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">메커니즘 / 엔진</th>
+                  <th scope="col">인덱싱 구조</th>
+                  <th scope="col">메모리 계층 전략</th>
+                  <th scope="col">핵심 강점 및 트레이드오프</th>
+                  <th scope="col">1차 출처</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SGLang RadixAttention</td>
+                  <td>토큰 단위 Radix Tree + LRU</td>
+                  <td>GPU VRAM 중심 및 계층 확장</td>
+                  <td>도구 호출·다중 턴처럼 중첩 프리픽스가 긴 에이전트에서 최저 Warm TTFT.</td>
+                  <td><a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener noreferrer">SGLang</a></td>
+                </tr>
+                <tr>
+                  <td>vLLM Automatic Prefix Caching</td>
+                  <td>고정 블록(16/32) 해시 체인 (PagedAttention)</td>
+                  <td>GPU VRAM + 호스트 RAM 스왑</td>
+                  <td>다중 테넌트 고처리량 연속 배칭과 높은 모델 호환성. 블록 경계 불일치 시 부분 미스.</td>
+                  <td><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/" target="_blank" rel="noopener noreferrer">vLLM APC</a></td>
+                </tr>
+                <tr>
+                  <td>llama.cpp Slot-Cache</td>
+                  <td>슬롯별 순차 매칭 (save/restore)</td>
+                  <td>호스트 RAM + 디스크 + -nkvo 오프로드</td>
+                  <td>소수 사용자 로컬 GGUF 운영에 유연. -nkvo는 GPU 가중치를 지키지만 PCIe 어텐션 페널티 감수.</td>
+                  <td><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md" target="_blank" rel="noopener noreferrer">llama-server</a></td>
+                </tr>
+                <tr>
+                  <td>베어메탈 tt-lab / Strata Slot-Parking</td>
+                  <td>Prefix-Affinity + SJF + IntervalSet O(log M)</td>
+                  <td>GDDR6 100% MoE 상주 + Host RAM/NVMe KV + 고정 CPU Vision</td>
+                  <td>128 GiB GDDR6를 비전·중복 KV에 1 MiB도 뺏기지 않으면서 0.24-0.27 s 복원과 1.85 s 비전 TTFT 동시 달성.</td>
+                  <td><a href="https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2" target="_blank" rel="noopener noreferrer">모델 카드</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Deep Research Synthesis: Why these trials are real technical progress -->
+        <div class="progress-insights" data-reveal>
+          <article class="insight-item">
+            <h3>소프트웨어 관리 SRAM과 4칩 대칭 TP=4의 대역폭 결합</h3>
+            <p>CUDA의 하드웨어 캐시와 달리 Blackhole 실리콘은 480개 Tensix 코어와 2D NoC 데이터 이동을 개발자가 직접 스케줄링해야 합니다. PP=4의 75% 유휴 버블을 제거하고 4칩을 단일 가상 GPU TP=4로 묶어 7.86x 디코드 가속을 실증한 것은 분산 GDDR6 대역폭 결합의 교과서적 증명입니다.</p>
+            <p class="insight-cite">근거: <a href="https://github.com/tenstorrent/tt-metal" target="_blank" rel="noopener noreferrer">TT-Metalium</a>, <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer">PagedAttention (arXiv:2309.06180)</a></p>
+          </article>
+
+          <article class="insight-item">
+            <h3>GSQ-RCO 극저비트 티어링과 무손실 DFlash-2 투기적 디코딩</h3>
+            <p>중요도 행렬 기반 혼합정밀(GSQ-RCO)에 Zipf 열도 티어링(HOT BFP2_b + COLD 1.75 bpw RISC-V 언팩)을 결합해 748.5B MoE를 128 GiB 안에 무손실 상주시키고, 블록 확산 드래프터(DFlash-2)로 메모리 대역폭 한계를 연산 병렬성으로 돌파했습니다.</p>
+            <p class="insight-cite">근거: <a href="https://arxiv.org/abs/2604.18556" target="_blank" rel="noopener noreferrer">ISTA-DASLab GSQ-RCO (arXiv:2604.18556)</a>, <a href="https://arxiv.org/abs/2602.06036" target="_blank" rel="noopener noreferrer">DFlash (arXiv:2602.06036)</a></p>
+          </article>
+
+          <article class="insight-item">
+            <h3>초장문 1M 프리필의 학술 원리를 베어메탈 펌웨어로 구현</h3>
+            <p>표준 어텐션의 O(N^2) 폭발을 돌파하는 FlashAttention 타일링, Sarathi-Serve 청크 프리필, Gated DeltaNet 선형-희소 하이브리드를 Blackhole L1 SRAM과 PCIe DMA 제약에 맞춰 펌웨어 사이클 레벨에서 직접 구현해 497.60초를 58.35초(캐시 3.39초)로 끌어내렸습니다.</p>
+            <p class="insight-cite">근거: <a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener noreferrer">Sarathi-Serve (arXiv:2403.02310)</a>, <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Gated DeltaNet (arXiv:2412.06464)</a></p>
+          </article>
+
+          <article class="insight-item">
+            <h3>아키텍처 드리프트를 막는 이벤트 구동 의사결정 메모리</h3>
+            <p>폴링 크론 대신 BGE-M3 밀집 임베딩과 SQLite FTS5 어휘 검색을 라이프사이클 훅으로 묶고, 기각된 대안까지 구조화한 2,119건의 ADR 의사결정 DB를 세션 시작 시 자동 주입함으로써 장기 코딩 에이전트의 퇴행과 토큰 낭비를 동시에 차단했습니다.</p>
+            <p class="insight-cite">근거: <a href="https://arxiv.org/abs/2402.03216" target="_blank" rel="noopener noreferrer">BGE-M3 (arXiv:2402.03216)</a>, <a href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener noreferrer">LiteLLM Virtual Keys</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Architecture & Benchmark Explorer (Matte Obsidian Workbench) -->
+    <section class="editorial-section editorial-section--obsidian" id="explorer" aria-labelledby="explorer-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="explorer-heading">노드와 최적화별 실측 아키텍처 탐색</h2>
+          <p>연대기를 구성하는 5개 핵심 아키텍처 프로파일을 전환하며 실제 병목, 채택한 해법, 기각한 대안, 실측 수치를 대조해 볼 수 있습니다.</p>
+        </div>
+
+        <div class="segment-nav" id="explorer-tablist" role="tablist" aria-label="아키텍처 프로파일 선택"></div>
+
+        <div class="explorer-panel" id="explorer-panel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Verified Public Hugging Face Portfolio Showcase -->
+    <section class="editorial-section" id="huggingface" aria-labelledby="hf-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="hf-heading">검증된 공개 Hugging Face 포트폴리오</h2>
+          <p>이 연대기의 최적화 커널, 컨테이너, 외과적 LoRA 병합 결과물은 모두 Apache-2.0 라이선스로 Hugging Face에 공개되어 있습니다. 각 항목은 비인증 Hub API로 공개 상태를 확인했습니다.</p>
+        </div>
+
+        <div class="hf-profile-bar" id="hf-profile-bar"></div>
+        <div class="hf-ledger" id="hf-ledger"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h2 class="footer-heading">1차 출처 및 주요 참고 문헌</h2>
+        <ul class="ref-list" id="ref-list"></ul>
+      </div>
+      <div class="footer-meta">
+        <h2 class="footer-heading">검증 범위 및 비식별화 원칙</h2>
+        <p>모든 로컬 실측 지표는 공개 저장소의 실리콘 평가 영수증과 프로젝트 기록에 근거하며, 제3자 외부 리더보드 교차 검증과 구분해 표기했습니다. 최근 공개된 저장소의 30일 다운로드 카운터는 Hub 집계 시차가 반영될 수 있습니다.</p>
+        <p>이 사이트는 개인 실명, 소속 기관, 사내 이메일, 사설 IP, 내부 호스트명, 로컬 파일 경로, 인증 키를 완전히 배제한 정적 HTML5 아카이브로 제작되었습니다.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./data/chronicle-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
