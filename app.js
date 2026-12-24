@@ -138,6 +138,20 @@
 
         details.appendChild(grid);
         main.appendChild(details);
+
+        if (era.id === "era-4" && idx === 2) {
+          const deepLinkWrap = el("div", "");
+          deepLinkWrap.style.marginTop = "0.875rem";
+          const deepLink = el(
+            "a",
+            "hf-link",
+            "748.5B DeepSeek x 4칩 Blackhole 인터랙티브 하드웨어 시뮬레이터 및 심층 해부 보기 ->"
+          );
+          deepLink.href = "./deepseek-qb2.html";
+          deepLinkWrap.appendChild(deepLink);
+          main.appendChild(deepLinkWrap);
+        }
+
         row.appendChild(main);
         ledger.appendChild(row);
       });
@@ -270,11 +284,25 @@
       top.appendChild(el("p", "tabular", repo.role));
       entry.appendChild(top);
 
+      const linkRow = el("div", "");
+      linkRow.style.display = "flex";
+      linkRow.style.flexWrap = "wrap";
+      linkRow.style.alignItems = "center";
+      linkRow.style.gap = "0.5rem 1.5rem";
+
       const link = el("a", "hf-link", "모델 카드 및 평가 영수증 보기 ->");
       link.href = repo.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      entry.appendChild(link);
+      linkRow.appendChild(link);
+
+      if (repo.name === "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2") {
+        const simLink = el("a", "hf-link", "하드웨어 매핑 시뮬레이터 및 심층 해부 ->");
+        simLink.href = "./deepseek-qb2.html";
+        linkRow.appendChild(simLink);
+      }
+
+      entry.appendChild(linkRow);
 
       ledger.appendChild(entry);
     });
@@ -325,7 +353,8 @@
   const navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a"));
   const sections = navLinks
     .map(function (a) {
-      return document.querySelector(a.getAttribute("href"));
+      const href = a.getAttribute("href");
+      return href && href.charAt(0) === "#" ? document.querySelector(href) : null;
     })
     .filter(Boolean);
 

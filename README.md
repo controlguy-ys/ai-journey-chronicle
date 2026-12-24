@@ -9,6 +9,7 @@
 - **기술적 진보 및 심층 리서치 (`#progression`)**: 3종의 검증된 SVG 데이터 시각화, 네이티브 HTML 비교 표 3종, 1차 학술·공식 문헌 기반 분석
 - **인터랙티브 아키텍처 탐색기 (`#explorer`)**: 5개 핵심 노드 및 최적화 프로파일의 실측 수치와 기각 대안 비교
 - **공개 Hugging Face 포트폴리오 (`#huggingface`)**: Apache-2.0 공개 저장소 8종([huggingface.co/yunsooJ](https://huggingface.co/yunsooJ)) 직접 링크 및 기술적 역할 정리
+- **748.5B DeepSeek on QuietBox 2 심층 해부 (`./deepseek-qb2.html`)**: 4x Blackhole P300c(480 Tensix 코어, 128 GB GDDR6) + Zen 5 호스트 CPU/256 GB DDR5 인터랙티브 하드웨어 매핑 시뮬레이터, 물리 메모리 배치 해부, 0.92 -> 116.66 avg / 153.43 peak tok/s 삽질 부검, GSQ-RCO/MLA/Engram/DSpark-3 커널 분석 및 업계 하드웨어 비교
 
 ## 로컬 미리보기
 
@@ -18,7 +19,7 @@
 python -m http.server 8124
 ```
 
-브라우저에서 `http://localhost:8124`를 열면 모든 이미지, SVG 차트, 인터랙티브 탐색기를 확인할 수 있습니다.
+브라우저에서 `http://localhost:8124` (메인 연대기) 또는 `http://localhost:8124/deepseek-qb2.html` (748.5B DeepSeek 심층 해부 및 하드웨어 시뮬레이터)을 열면 모든 이미지, SVG 차트, 인터랙티브 시뮬레이터를 확인할 수 있습니다.
 
 ## GitHub Pages 배포
 
