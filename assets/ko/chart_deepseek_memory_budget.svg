@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="mb-title mb-desc">
-  <title id="mb-title">748.5B MoE 메모리 예산 압축 및 물리 계층 분리</title>
-  <desc id="mb-desc">DeepSeek-V4.1-Flash 748.5B 모델(BF16 환산 약 1,497 GB)이 GSQ-RCO IQ1_M 양자화와 Engram 호스트 DDR5 분리, 0-VRAM CPU 비전을 통해 4칩 Blackhole GDDR6 127.40/127.50 GiB(99.92%)와 호스트 DDR5 249.3 GiB(여유 101.86 GiB)에 안착하는 구조를 나타낸 다이어그램.</desc>
+  <title id="mb-title">748.5B MoE 메모리 예산 압축 및 물리 계층 분리 (v6.2 1M)</title>
+  <desc id="mb-desc">DeepSeek-V4.1-Flash 748.5B 모델(BF16 환산 약 1,497 GB)이 GSQ-RCO IQ1_M 양자화와 Engram 호스트 DDR5 분리, 80 GiB 64슬롯 FastSlotBuf 풀, 0-VRAM CPU 비전을 통해 4칩 Blackhole GDDR6 127.40/127.50 GiB(99.92%)와 호스트 DDR5 249.3 GiB(1M 완주 후 여유 94.3-98.0 GiB, 스왑 0.01 GiB)에 안착하는 구조를 나타낸 다이어그램.</desc>
   <defs>
     <marker id="mb-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1A56DB"/>
@@ -12,12 +12,12 @@
   <style>
     .t-head  { font: 700 20px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; letter-spacing: -0.02em; }
     .t-sub   { font: 400 13px/1.4 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
-    .t-sec   { font: 700 14px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-sec-a { font: 700 14px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
-    .t-lbl   { font: 600 12.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-note  { font: 400 11.5px/1.35 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
-    .t-val   { font: 700 12.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; font-variant-numeric: tabular-nums; }
-    .t-val-a { font: 700 12.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
+    .t-sec   { font: 700 13.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
+    .t-sec-a { font: 700 13.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
+    .t-lbl   { font: 600 12px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
+    .t-note  { font: 400 11px/1.35 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
+    .t-val   { font: 700 12px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; font-variant-numeric: tabular-nums; }
+    .t-val-a { font: 700 12px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; font-variant-numeric: tabular-nums; }
     .t-val-f { font: 700 12px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #B8421E; font-variant-numeric: tabular-nums; }
     .t-chip  { font: 700 12px/1.2 'Space Grotesk', 'Pretendard Variable', sans-serif; fill: #10151C; font-variant-numeric: tabular-nums; }
     .t-bar-w { font: 600 11.5px/1.2 'Pretendard Variable', 'Pretendard', sans-serif; fill: #F2F5F9; font-variant-numeric: tabular-nums; }
@@ -29,7 +29,7 @@
 
   <!-- Title and Subtitle -->
   <text x="24" y="32" class="t-head">748.5B MoE 메모리 예산 압축 및 물리 계층 분리</text>
-  <text x="24" y="54" class="t-sub">BF16 환산 ~1,497 GB 모델을 GSQ-RCO(IQ1_M, 회복률 100.2%)와 DDR5 계층 분리로 4칩 GDDR6(127.50 GiB)에 안착</text>
+  <text x="24" y="54" class="t-sub">BF16 환산 ~1,497 GB 모델과 1M 컨텍스트를 GSQ-RCO(IQ1_M, 회복률 100.2%) 및 DDR5 계층 분리로 QB2에 안착 (v6.2)</text>
 
   <!-- Band 1: Linear Compression Funnel (y=76 to 192) -->
   <!-- Row A: BF16 Baseline (~1,497 GB -> 580 px) -->
@@ -52,7 +52,7 @@
   <text x="246" y="180" class="t-val-a">TP=4 16x16 타일 재패킹 → 127.40 GiB GDDR6</text>
 
   <path d="M 286 142 L 286 156 L 680 156 L 680 202" class="flow-s" marker-end="url(#mb-arr-slate)"/>
-  <text x="690" y="176" class="t-note">희소 룩업·비전 격리 → Host DDR5</text>
+  <text x="690" y="176" class="t-note">희소 룩업·1M 슬롯·비전 → Host DDR5</text>
 
   <line x1="24" y1="194" x2="936" y2="194" class="rule"/>
 
@@ -128,22 +128,22 @@
   <line x1="508" y1="210" x2="508" y2="532" class="rule"/>
 
   <!-- Band 2 Right: Host DDR5 RAM -->
-  <text x="526" y="220" class="t-sec">Host DDR5-5600 RAM (249.3 GiB OS 가용)</text>
-  <text x="526" y="238" class="t-note">Engram 희소 조회 · 256K 슬롯 파킹 · 0-VRAM 비전 격리 (실측 45.3 GB/s)</text>
+  <text x="526" y="220" class="t-sec">Host DDR5-5600 RAM (249.3 GiB · v6.2 풀 1M)</text>
+  <text x="526" y="238" class="t-note">Engram 희소 조회 · 1M FastSlotBuf 풀 · 0-VRAM 비전 (45.3 GB/s)</text>
 
   <rect x="526" y="262" width="169" height="36" rx="2" fill="#334155"/>
   <text x="610" y="284" text-anchor="middle" class="t-bar-w">Engram 103.0 GiB</text>
 
-  <rect x="696" y="262" width="72" height="36" fill="#64748B"/>
-  <text x="732" y="284" text-anchor="middle" class="t-bar-w">~44 GiB</text>
+  <rect x="696" y="262" width="78" height="36" fill="#64748B"/>
+  <text x="735" y="284" text-anchor="middle" class="t-bar-w">~47 GiB</text>
 
-  <rect x="769" y="262" width="3" height="36" fill="#1A56DB"/>
+  <rect x="775" y="262" width="4" height="36" fill="#1A56DB"/>
 
-  <rect x="773" y="262" width="163" height="36" rx="2" fill="#EDF1F6" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 2"/>
-  <text x="854" y="284" text-anchor="middle" class="t-val-a">여유 101.86 GiB</text>
+  <rect x="780" y="262" width="156" height="36" rx="2" fill="#EDF1F6" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="858" y="284" text-anchor="middle" class="t-val-a">여유 94.3-98.0 GiB</text>
 
   <text x="526" y="314" class="t-note">0 GiB</text>
-  <text x="769" y="314" text-anchor="middle" class="t-note">147.4 GiB 사용</text>
+  <text x="776" y="314" text-anchor="middle" class="t-note">~151 GiB 사용</text>
   <text x="936" y="314" text-anchor="end" class="t-note">249.3 GiB</text>
 
   <g transform="translate(526, 336)">
@@ -155,25 +155,25 @@
 
   <g transform="translate(526, 380)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#64748B"/>
-    <text x="16" y="11" class="t-lbl">Strata 런타임 + 활성 KV + 핀드 DMA</text>
-    <text x="410" y="11" text-anchor="end" class="t-val">~43.4 GiB</text>
-    <text x="16" y="27" class="t-note">4x 40 MiB 핀드 스테이징 버퍼 + OS 페이지 캐시</text>
+    <text x="16" y="11" class="t-lbl">1M 런타임 + 활성 KV + 핀드 DMA</text>
+    <text x="410" y="11" text-anchor="end" class="t-val">~47 GiB</text>
+    <text x="16" y="27" class="t-note">1M MLA+YOCO KV + 4x 40 MiB DMA 스테이징 + OS 캐시</text>
   </g>
 
   <g transform="translate(526, 424)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#0F172A"/>
-    <text x="16" y="11" class="t-lbl">DeepSeek-ViT (Q8_0 비전 프로젝터)</text>
+    <text x="16" y="11" class="t-lbl">DeepSeek-ViT (Q8_0, 0 MiB VRAM)</text>
     <text x="410" y="11" text-anchor="end" class="t-val">494 MiB</text>
-    <text x="16" y="27" class="t-note">Zen 5 물리코어 0-7 고정 실행 · 이미지 TTFT 1.85 s</text>
+    <text x="16" y="27" class="t-note">Zen 5 물리코어 0-7 고정 실행 · 이미지 TTFT 1.80 s</text>
   </g>
 
   <g transform="translate(526, 468)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#1A56DB"/>
-    <text x="16" y="11" class="t-lbl">256K Slot-Parking 풀 (상한 16 GiB)</text>
-    <text x="410" y="11" text-anchor="end" class="t-val-a">0.25 GB / 슬롯</text>
-    <text x="16" y="27" class="t-note">CED+CSA2+FP4 (~890 B/tok) · 교차 복원 0.24~0.27 s</text>
+    <text x="16" y="11" class="t-lbl">FastSlotBuf (80 GiB / 64슬롯) + 16G 프리픽스</text>
+    <text x="410" y="11" text-anchor="end" class="t-val-a">0.98 GB / 1M 슬롯</text>
+    <text x="16" y="27" class="t-note">지연 할당 풀 (CED+CSA2+FP4) · 1M 복원 599 ms (4/4)</text>
   </g>
 
   <line x1="526" y1="506" x2="936" y2="506" class="rule"/>
-  <text x="526" y="525" class="t-val-a">256K + 3슬롯 완주 후 잔여 RAM: 101.86 GiB (스왑 0.01 GiB)</text>
+  <text x="526" y="525" class="t-val-a">1M 완주 후 잔여 RAM: 94.3 - 98.0 GiB (스왑 0.01 GiB)</text>
 </svg>

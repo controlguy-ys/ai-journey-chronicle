@@ -42,9 +42,9 @@ window.CHRONICLE_DATA = {
       progressionIntro:
         "Every jump in throughput came from confronting physical limits directly: memory bandwidth ceilings, long-context barrier stalls, sub-2-bit MoE residency, and event-driven engineering memory.",
       fig1Alt:
-        "Decode throughput progression for DeepSeek-V4.1-Flash 748.5B from CPU 3.49 tok/s to virtual 1-GPU TP=4 at 116.66 avg and 153.43 peak tok/s",
+        "Decode throughput progression for DeepSeek-V4.1-Flash 748.5B from CPU 3.49 tok/s through M8.2-v3 256K to v6.2 M12 v4.2 1M with Zero-PCIe chain and SmartQueue at 116.20 avg and 150.86 peak tok/s",
       fig1Caption:
-        "Measured decode progression for DeepSeek-V4.1-Flash-1214 (748.5B MoE). Moving past spin-contention regression (0.92 tok/s) and PP=4 serial bubbles (14.85 tok/s), symmetric TP=4 M8.2-v3 + Wave 5B reached 116.66 avg / 153.43 peak tok/s directly (119.54 / 157.40 tok/s through LiteLLM).",
+        "Measured progression for DeepSeek-V4.1-Flash-1214 (748.5B MoE). Moving past spin-contention regression (0.92 tok/s), PP=4 bubbles (14.85 tok/s), and v5.1 M8.2-v3 (256K: 116.66 / 153.43 tok/s), v6.2 M12 v4.2 holds 116.20 avg / 150.86 peak tok/s decode with zero regression while scaling 4x to full 1M context, >1,050 tok/s lossless prefill (98.2% BH util), and 4-lane SmartQueue preemption.",
       fig1Link: "Open the 4-chip Blackhole hardware simulator and deep dive ->",
       fig2Alt:
         "Qwen4-35B-A3B 1M-context prefill TTFT reduction from 497.60 s down to 58.35 s cold and 3.39 s host RAM prefix cache restore",
@@ -82,22 +82,29 @@ window.CHRONICLE_DATA = {
       t1Note:
         "Note: Listed bandwidths are vendor theoretical peaks. Effective decode utilization typically lands at 60-85% after DRAM refresh, interconnect overhead, and KV reads. Speculative decoding (DFlash-2, MTP, DSpark-3) emits multiple tokens per weight load, surpassing the single-token bandwidth ceiling.",
 
-      t2Heading: "748.5B DeepSeek-V4.1-Flash (M8.2-v3 + Wave 5B) context scaling on silicon",
+      t2Heading: "748.5B DeepSeek-V4.1-Flash (v6.2 M12 v4.2) 1M context scaling on silicon",
       t2Intro:
-        "Measured prefill, decode, and host slot-parking footprint with all 15,744 experts resident in 128 GiB GDDR6 across a 32x context expansion from 8K to 256K tokens.",
+        "Measured lossless M12 v4.2 cold prefill, opt-in M11 Fast cold prefill, real 1M active KV warm TTFT, and 0.98 GB RAM slot restore across 1K to 1M tokens with all 15,744 experts resident in 128 GiB GDDR6.",
       t2ColCtx: "Context length",
       t2ColTtft: "Cold TTFT",
       t2ColPrefill: "Prefill speed",
-      t2ColDecode: "Decode / restore",
+      t2ColDecode: "Decode / M11 / warm",
       t2ColState: "Verification and memory state",
-      t2R1State: "39.9x faster than PP=4 1K TTFT (143 s), 0/480 canary PASS",
-      t2R2Decode: "Slot restore 0.24 - 0.27 s",
-      t2R2State: "Multi-turn hit 0.27 s, cross-conversation slot restore 0.24 s",
-      t2R3State: "Sustained long-context coding session band",
-      t2R4State: "Host slot-parking footprint 0.07 GB",
-      t2R5State: "Host slot-parking footprint 0.13 GB",
-      t2R6State:
-        "7/7 Needle PASS, 0.25 GB slot footprint, 101.86 GiB free RAM (0.01 GiB swap)",
+      t2R1Decode: "116.20 avg / 150.86 peak",
+      t2R1State: "58.9x faster than PP=4 1K TTFT (143.09 s), 7/7 PASS, 0/480 canary",
+      t2R2State: "Zero-PCIe on-chip chain (13.56 ms/L, 3.05x vs 41.4 ms/L, cos=0.9999974)",
+      t2R3State: "100% GDDR6 residency (15,744 experts), 0 CPU lane, 0 fallbacks",
+      t2R4Decode: "54.12 s (1,211 t/s) M11",
+      t2R4State: "1.51x vs v6.0 lossless; SmartQueue fast_lcp warm hit 116 ms (99.93%)",
+      t2R5Decode: "63.9 tok/s (215.74 s M11)",
+      t2R5State: "2.58x vs v5.1 (636.65 s); SmartQueue eliminates ~373 s FIFO HOL block",
+      t2R6State: "1.45x vs v6.0 lossless; M10c 73.3 TFLOP/s BFP8_K indexer (26.4x)",
+      t2R7Ctx: "1M (Lossless)",
+      t2R7Decode: "36.9 tok/s (98.2% util)",
+      t2R7State: "7/7 Needle PASS, 94.3-98.0 GiB free RAM (0.01 GiB swap), 253 s faster than v6.0 M11",
+      t2R8Ctx: "1M (M11 / Warm)",
+      t2R8Decode: "129 ms dT=4 / 599 ms restore",
+      t2R8State: "Opt-in M11 Fast (exact e=6 decode); 0.98 GB RAM slot save 0.1 s (4/4 PASS)",
 
       t3Heading: "Prefix caching and 0-VRAM offload architecture comparison",
       t3Intro:
@@ -119,22 +126,22 @@ window.CHRONICLE_DATA = {
       t3R3Tier: "Host RAM + disk + -nkvo offload",
       t3R3Trade:
         "Flexible for personal local GGUF serving; -nkvo preserves GPU weight budget at the cost of PCIe attention latency.",
-      t3R4Eng: "Bare-metal tt-lab / Strata Slot-Parking",
-      t3R4Idx: "Prefix-Affinity + SJF + IntervalSet O(log M)",
-      t3R4Tier: "100% GDDR6 MoE residency + Host RAM/NVMe KV + pinned CPU Vision",
+      t3R4Eng: "Bare-metal Strata FastSlotBuf + SmartQueue (v6.2)",
+      t3R4Idx: "Exact fast_lcp (116 ms) + 4-lane P0-P3 DRR + YOCO kv_only=1",
+      t3R4Tier: "100% GDDR6 MoE + 80 GiB / 64-slot DDR5 FastSlotBuf + pinned CPU Vision",
       t3R4Trade:
-        "Zero MiB of the 128 GiB GDDR6 pool lost to vision or duplicate KV, delivering 0.24-0.27 s slot restore and 1.85 s vision TTFT together.",
+        "Zero MiB GDDR6 lost to vision or KV; kills ~373 s FIFO HOL (P0 10.48 s) with 129 ms active 1M, 599 ms 0.98 GB RAM restore, and 1.80 s Vision TTFT.",
       srcModelCard: "Model Card",
 
-      ins1Title: "Software-managed SRAM and 4-chip symmetric TP=4 bandwidth aggregation",
+      ins1Title: "Software-managed SRAM, symmetric TP=4, and Zero-PCIe on-chip chains",
       ins1Body:
-        "Unlike CUDA's hardware-managed caches, Blackhole exposes 480 Tensix cores and 2D NoC transfers directly to software. Replacing PP=4's 75% pipeline idle bubbles with a single virtual GPU TP=4 topology delivered a 7.86x decode speedup, proving full 4-chip GDDR6 bandwidth aggregation on bare metal.",
-      ins2Title: "GSQ-RCO sub-2-bit tiering and lossless DFlash-2 speculative decoding",
+        "Unlike CUDA's hardware-managed caches, Blackhole exposes 480 Tensix cores and 2D NoC transfers directly to software. Replacing PP=4's 75% idle bubbles with symmetric virtual 1-GPU TP=4 lifted decode 7.8x, and fusing v6.2 M12 v4.2 wq_b -> SPARSE_ATTN -> wo_chain on-chip (13.56 ms/L, 3.05x) pushed utilization to 92.4%-98.2%.",
+      ins2Title: "GSQ-RCO sub-2-bit tiering and lossless speculative decoding",
       ins2Body:
-        "Pairing importance-matrix mixed precision (GSQ-RCO) with Zipf hot/cold tiering (HOT BFP2_b plus COLD 1.75 bpw RISC-V unpack) keeps all 748.5B MoE parameters inside 128 GiB GDDR6, while block-diffusion drafting (DFlash-2) converts spare compute into multi-token decode acceleration.",
-      ins3Title: "Translating 1M-context prefill research into cycle-level firmware",
+        "Pairing importance-matrix mixed precision (GSQ-RCO) with Zipf hot/cold tiering (HOT BFP2_b plus COLD 1.75 bpw RISC-V unpack) keeps all 748.5B MoE parameters inside 128 GiB GDDR6 with zero NVMe repack across v5.1-v6.2, while DFlash-2 and DSpark-3 (461.0 us) convert spare compute into multi-token acceleration.",
+      ins3Title: "Translating 1M-context prefill and preemptive slicing into bare-metal firmware",
       ins3Body:
-        "Adapting FlashAttention tiling, Sarathi-Serve chunked prefill, and Gated DeltaNet linear-sparse recurrence directly to Blackhole L1 SRAM and PCIe DMA budgets cut 1M-token prefill from 497.60 s to 58.35 s cold and 3.39 s warm from host RAM.",
+        "Cycle-level firmware cut Qwen4 1M prefill from 497.60 s to 58.35 s cold (3.39 s RAM), while M10c 73.3 TFLOP/s BFP8_K indexing, M12 v4.2 Zero-PCIe chains, and bit-exact YOCO kv_only=1 SmartQueue pushed 748.5B DeepSeek past 1,050 tok/s lossless prefill (1M in 18m 42s / 15m 54s M11 Fast; 129 ms active warm).",
       ins4Title: "Event-driven decision memory to eliminate architectural drift",
       ins4Body:
         "Replacing polling crons with lifecycle hooks backed by BGE-M3 dense embeddings, SQLite FTS5 lexical search, and 2,119 structured ADRs (including rejected alternatives) prevents long-running coding agents from re-proposing failed architectures.",
@@ -198,9 +205,9 @@ window.CHRONICLE_DATA = {
       progressionIntro:
         "단순한 옵션 조정이 아니라 메모리 대역폭 물리 상한, 초장문 프리필 동기화 병목, 초저비트 MoE 상주, 이벤트 기반 지식 메모리라는 시스템 AI의 핵심 제약을 정면으로 해결한 결과입니다.",
       fig1Alt:
-        "DeepSeek-V4.1-Flash 748.5B 모델의 CPU 3.49 tok/s에서 가상 1-GPU TP=4 평균 116.66 / 피크 153.43 tok/s까지의 단계별 디코드 진화 차트",
+        "DeepSeek-V4.1-Flash 748.5B 모델의 CPU 3.49 tok/s에서 M8.2-v3 256K를 거쳐 v6.2 M12 v4.2 1M Zero-PCIe 체인 및 SmartQueue(평균 116.20 / 피크 150.86 tok/s)까지의 단계별 진화 차트",
       fig1Caption:
-        "DeepSeek-V4.1-Flash-1214 (748.5B MoE)의 단계별 실측 디코드 추이. 스핀 경합 저하(0.92 tok/s)와 PP=4 직렬 버블(14.85 tok/s)을 넘어 대칭 TP=4 M8.2-v3 + Wave 5B로 평균 116.66 tok/s(피크 153.43 tok/s, LiteLLM 경유 119.54 / 157.40 tok/s)에 도달했습니다.",
+        "DeepSeek-V4.1-Flash-1214 (748.5B MoE)의 단계별 실측 진화 추이. 스핀 경합 저하(0.92 tok/s), PP=4 직렬 버블(14.85 tok/s), v5.1 M8.2-v3(256K: 116.66 / 153.43 tok/s)을 넘어 v6.2 M12 v4.2는 디코드 회귀 없이(116.20 avg / 150.86 peak tok/s) 풀 1M 컨텍스트, >1,050 tok/s 무손실 프리필(98.2% BH 활용률), 4-레인 SmartQueue 선점을 달성했습니다.",
       fig1Link: "4칩 Blackhole 하드웨어 시뮬레이터 및 심층 해부 보기 ->",
       fig2Alt:
         "Qwen4-35B-A3B 1M 컨텍스트 프리필의 497.60초에서 콜드 58.35초 및 호스트 RAM 프리픽스 캐시 복원 3.39초까지의 TTFT 단축 차트",
@@ -238,22 +245,29 @@ window.CHRONICLE_DATA = {
       t1Note:
         "주: 표의 대역폭은 제조사 공식 피크 스펙입니다. 실효 디코드 대역폭은 DRAM 리프레시, 칩 간 통신, KV 읽기를 거쳐 피크의 60-85% 수준으로 형성됩니다. 투기적 디코딩(DFlash-2, MTP, DSpark-3)은 가중치 1회 로드로 여러 토큰을 생성해 단일 토큰 대역폭 상한을 넘어섭니다.",
 
-      t2Heading: "748.5B DeepSeek-V4.1-Flash (M8.2-v3 + Wave 5B) 컨텍스트별 실측 스케일링",
+      t2Heading: "748.5B DeepSeek-V4.1-Flash (v6.2 M12 v4.2) 1M 컨텍스트 실측 스케일링",
       t2Intro:
-        "15,744개 전문가를 128 GiB GDDR6에 100% 상주시킨 상태에서 컨텍스트를 8K에서 256K(32x)까지 확장했을 때의 프리필, 디코드, 슬롯 메모리 실측치입니다.",
+        "15,744개 전문가를 128 GiB GDDR6에 100% 상주시킨 상태에서 1K부터 풀 1M(1,048,576)까지 무손실 M12 v4.2 콜드 프리필, 선택형 M11 Fast, 실제 1M 웜 TTFT, 0.98 GB RAM 슬롯 복원을 실측한 결과입니다.",
       t2ColCtx: "컨텍스트 길이",
       t2ColTtft: "콜드 TTFT",
       t2ColPrefill: "프리필 속도",
-      t2ColDecode: "디코드 / 복원",
+      t2ColDecode: "디코드 / M11 / 웜",
       t2ColState: "검증 및 메모리 상태",
-      t2R1State: "PP=4 1K TTFT(143 s) 대비 39.9x 단축, 0/480 canary PASS",
-      t2R2Decode: "슬롯 복원 0.24 - 0.27 s",
-      t2R2State: "멀티턴 히트 0.27 s, 교차 대화 슬롯 복원 0.24 s",
-      t2R3State: "장문 코딩 세션 안정 처리 구간",
-      t2R4State: "호스트 슬롯 파킹 점유 0.07 GB",
-      t2R5State: "호스트 슬롯 파킹 점유 0.13 GB",
-      t2R6State:
-        "7/7 Needle PASS, 슬롯 0.25 GB, 잔여 RAM 101.86 GiB (swap 0.01 GiB)",
+      t2R1Decode: "평균 116.20 / 피크 150.86",
+      t2R1State: "PP=4 1K TTFT(143.09 s) 대비 58.9x 단축, 7/7 PASS, 0/480 canary",
+      t2R2State: "Zero-PCIe 온칩 체인 (13.56 ms/L, 41.4 ms/L 대비 3.05x, cos=0.9999974)",
+      t2R3State: "15,744 전문가 100% GDDR6 상주, CPU 레인 0, 폴백 0",
+      t2R4Decode: "M11 Fast 54.12 s (1,211 t/s)",
+      t2R4State: "v6.0 무손실 대비 1.51x; SmartQueue fast_lcp 웜 히트 116 ms (99.93%)",
+      t2R5Decode: "63.9 tok/s (M11 215.74 s)",
+      t2R5State: "v5.1(636.65 s) 대비 2.58x; SmartQueue로 ~373 s FIFO HOL 제거",
+      t2R6State: "v6.0 무손실 대비 1.45x; M10c 73.3 TFLOP/s BFP8_K 인덱서 (26.4x)",
+      t2R7Ctx: "1M (무손실)",
+      t2R7Decode: "36.9 tok/s (98.2% 활용률)",
+      t2R7State: "7/7 Needle PASS, 잔여 RAM 94.3-98.0 GiB (swap 0.01 GiB), v6.0 M11보다 253 s 빠름",
+      t2R8Ctx: "1M (M11 / 웜)",
+      t2R8Decode: "129 ms (dT=4) / 599 ms 복원",
+      t2R8State: "선택형 M11 Fast(정확 e=6 디코드 유지); 0.98 GB RAM 저장 0.1 s (4/4 PASS)",
 
       t3Heading: "프리픽스 캐싱 및 0-VRAM 오프로드 아키텍처 비교",
       t3Intro:
@@ -275,22 +289,22 @@ window.CHRONICLE_DATA = {
       t3R3Tier: "호스트 RAM + 디스크 + -nkvo 오프로드",
       t3R3Trade:
         "개인 로컬 GGUF 서빙에 유연. -nkvo는 GPU 가중치 공간을 지키지만 PCIe 어텐션 지연이 발생.",
-      t3R4Eng: "베어메탈 tt-lab / Strata Slot-Parking",
-      t3R4Idx: "Prefix-Affinity + SJF + IntervalSet O(log M)",
-      t3R4Tier: "GDDR6 100% MoE 상주 + Host RAM/NVMe KV + 고정 CPU Vision",
+      t3R4Eng: "베어메탈 Strata FastSlotBuf + SmartQueue (v6.2)",
+      t3R4Idx: "정확 fast_lcp(116 ms) + 4-레인 P0-P3 DRR + YOCO kv_only=1",
+      t3R4Tier: "GDDR6 100% MoE + 80 GiB / 64슬롯 DDR5 FastSlotBuf + 고정 CPU Vision",
       t3R4Trade:
-        "128 GiB GDDR6를 비전이나 중복 KV에 1 MiB도 내주지 않으면서 0.24-0.27 s 슬롯 복원과 1.85 s 비전 TTFT를 동시에 달성.",
+        "128 GiB GDDR6 손실 0 MiB로 ~373 s FIFO HOL을 제거(P0 10.48 s)하며 1M 활성 129 ms, 0.98 GB RAM 복원 599 ms, 비전 TTFT 1.80 s를 동시 달성.",
       srcModelCard: "모델 카드",
 
-      ins1Title: "소프트웨어 관리 SRAM과 4칩 대칭 TP=4의 대역폭 결합",
+      ins1Title: "소프트웨어 관리 SRAM, 4칩 대칭 TP=4, 그리고 Zero-PCIe 온칩 체인",
       ins1Body:
-        "CUDA의 하드웨어 캐시와 달리 Blackhole 실리콘은 480개 Tensix 코어와 2D NoC 데이터 이동을 소프트웨어가 직접 스케줄링해야 합니다. PP=4의 75% 유휴 버블을 없애고 4칩을 단일 가상 GPU TP=4로 묶어 7.86x 디코드 가속을 달성하며 분산 GDDR6 대역폭 결합의 실효성을 입증했습니다.",
-      ins2Title: "GSQ-RCO 극저비트 티어링과 무손실 DFlash-2 투기적 디코딩",
+        "CUDA의 하드웨어 캐시와 달리 Blackhole은 480개 Tensix 코어와 2D NoC 이동을 소프트웨어가 직접 스케줄링합니다. PP=4의 75% 유휴 버블을 대칭 TP=4로 제거해 7.8x 디코드 가속을 얻었고, v6.2 M12 v4.2에서 wq_b -> SPARSE_ATTN -> wo_chain을 온칩 융합(13.56 ms/L, 3.05x)해 92.4%-98.2% 실칩 활용률에 도달했습니다.",
+      ins2Title: "GSQ-RCO 극저비트 티어링과 무손실 투기적 디코딩",
       ins2Body:
-        "중요도 행렬 기반 혼합정밀(GSQ-RCO)에 Zipf 열도 티어링(HOT BFP2_b + COLD 1.75 bpw RISC-V 언팩)을 결합해 748.5B MoE 전체를 128 GiB 안에 상주시키고, 블록 확산 드래프터(DFlash-2)로 남는 연산 자원을 다중 토큰 디코드 가속으로 전환했습니다.",
-      ins3Title: "초장문 1M 프리필의 학술 원리를 베어메탈 펌웨어로 구현",
+        "중요도 행렬 혼합정밀(GSQ-RCO)에 Zipf 열도 티어링(HOT BFP2_b + COLD 1.75 bpw RISC-V 언팩)을 결합해 748.5B MoE 전체를 128 GiB 안에 상주(v5.1-v6.2 NVMe 캐시 재패킹 0회)시키고, DFlash-2와 DSpark-3(461.0 us)로 다중 토큰 가속을 이끌어 냈습니다.",
+      ins3Title: "1M 초장문 프리필과 무손실 선점 슬라이싱의 베어메탈 펌웨어 구현",
       ins3Body:
-        "표준 어텐션의 O(N^2) 폭발을 줄이는 FlashAttention 타일링, Sarathi-Serve 청크 프리필, Gated DeltaNet 선형-희소 하이브리드를 Blackhole L1 SRAM과 PCIe DMA 제약에 맞춰 펌웨어 사이클 수준에서 직접 구현해 497.60초를 콜드 58.35초(RAM 캐시 3.39초)로 단축했습니다.",
+        "사이클 수준 펌웨어로 Qwen4 1M 프리필을 497.60 s에서 58.35 s(RAM 3.39 s)로 단축했고, M10c 73.3 TFLOP/s BFP8_K 인덱서, M12 v4.2 Zero-PCIe 체인, 비트 동일 YOCO kv_only=1 SmartQueue로 748.5B DeepSeek 무손실 프리필 1,050+ tok/s(1M 18m 42s / M11 15m 54s, 활성 웜 129 ms)를 열었습니다.",
       ins4Title: "아키텍처 드리프트를 막는 이벤트 기반 의사결정 메모리",
       ins4Body:
         "폴링 크론 대신 BGE-M3 밀집 임베딩과 SQLite FTS5 어휘 검색을 라이프사이클 훅으로 묶고, 기각된 대안까지 구조화한 2,119건의 ADR 의사결정 DB를 세션 시작 시 자동 주입해 장기 코딩 에이전트의 퇴행과 토큰 낭비를 함께 차단했습니다.",
@@ -498,11 +512,11 @@ window.CHRONICLE_DATA = {
       },
       {
         id: "era-3",
-        tabLabel: "748.5B TP=4 & Releases",
-        period: "2026.12.15 - 2026.12.24",
-        title: "Self-amplifying memory, 95/100 agent pilot, and 748.5B virtual 1-GPU TP=4",
+        tabLabel: "748.5B 1M & Releases",
+        period: "2026.12.15 - 2026.12.26",
+        title: "Self-amplifying memory, 95/100 agent pilot, and 748.5B 1M Zero-PCIe TP=4 (v6.2)",
         summary:
-          "Used the local two-node lab to distill 2,119 engineering decisions back into agent memory, verified 95/100 real-world coding quality, and packed all 15,744 experts of 748.5B MoE into 128 GiB GDDR6 at 116.66 avg / 153.43 peak tok/s.",
+          "Used the local two-node lab to distill 2,119 decisions back into agent memory, verified 95/100 coding quality, and pushed 748.5B MoE (15,744 experts in 128 GiB GDDR6) to v6.2 M12 v4.2: full 1M context, 116.20 / 150.86 tok/s decode, >1,050 tok/s lossless prefill (98.2% BH util), and 4-lane SmartQueue.",
         plate: {
           src: "./assets/era_silicon_longcontext.jpg",
           alt: "Isometric architectural photograph of a multi-die dark silicon tile matrix crossed by coherent cobalt optical paths",
@@ -547,21 +561,21 @@ window.CHRONICLE_DATA = {
             }
           },
           {
-            date: "2026.12.23 - 12.24",
-            stack: "DeepSeek-V4.1-Flash 748.5B / bh-gsq-tp4 M8.2-v3 + Wave 5B",
-            impact: "3.49 -> 116.66 avg / 153.43 peak tok/s (33.4x), 256K 7/7",
-            title: "48-hour bare-metal sprint: 748.5B MoE virtual 1-GPU TP=4 in 100% GDDR6",
+            date: "2026.12.23 - 12.26",
+            stack: "DeepSeek-V4.1-Flash 748.5B / bh-gsq-tp4 v6.2 (M12 v4.2 + SmartQueue)",
+            impact: "1M ctx, 116.20/150.86 dec, >1,050 t/s prefill, 98.2% util",
+            title: "748.5B MoE bare-metal arc: 0.92 tok/s spin failure to v6.2 1M Zero-PCIe TP=4 & SmartQueue",
             summary:
-              "Climbed from a 0.92 tok/s spin-contention regression to 100% GDDR6 residency across all 15,744 experts, symmetric virtual 1-GPU TP=4, IntervalSet O(log M), 256K slot parking, and 0-VRAM Vision for a 33.4x speedup.",
+              "Climbed from 0.92 tok/s spin regression and 14.85 tok/s PP=4 bubbles through v5.1 M8.2-v3 (256K) to v6.2 M12 v4.2: full 1M context, 3.05x Zero-PCIe on-chip attention chain, >1,050 tok/s lossless prefill, 129 ms / 599 ms 1M warm restore, and 4-lane SmartQueue preemption.",
             autopsy: {
               symptom:
-                "Starting from CPU-only 3.49 tok/s, the first accelerator attempt (dynamic BAR4 upload + 72-thread spin) regressed to 0.92-3.36 tok/s. Even after reaching 100% GDDR6 under PP=4, serial pipeline bubbles capped decode at 14.85 tok/s and 1K TTFT at 143 s.",
+                "CPU baseline sat at 3.49 tok/s (0.92 tok/s under dynamic BAR4 + 72-thread spin) and 100% GDDR6 PP=4 stalled at 14.85 tok/s / 143.09 s 1K TTFT. Even after v5.1 M8.2-v3 hit 116.66 / 153.43 tok/s at 256K, scaling to 1M hit 41.4 ms/L PCIe attention round-trips, ~373 s FIFO head-of-line blocking, and a sampled fast_lcp() token-23 collision bug.",
               rootCause:
-                "BRISC software dequant (84.6 GB/s) trailed native BFP2_b hardware (2,469 GB/s, 29x), uniform 27 GiB splits caused 10.74 s serial CPU stalls on chips 1-3, --experts 4 caused Korean->Chinese drift (hangul=0), and BH_DEC_OVERLAP=1 active spinning triggered Ryzen 9700X SMT contention (119.4 -> 66.1 tok/s).",
+                "PP=4 wasted 75% of 480 Tensix cores; separate wq_b / attention / wo_chain bounced Q/K/V across PCIe; host gaps and GOMP_CPU_AFFINITY=0-7 stalled prefill; continuous batching fragmented 1M KV; and sampled prefix anchoring missed single-token divergence at offset 23 on 65K docs.",
               breakthrough:
-                "Combined Zipf heat tiering (2,828 HOT BFP2_b + 12,916 COLD 4-core RISC-V BH-TQ1_75) to hold 15,744/15,744 experts in GDDR6, then unified all four chips into symmetric virtual 1-GPU TP=4 (M7.2 85.10 -> M8.2-v3 + Wave 5B) with M8d-v2 streaming Dense (-33.8% prefill), IntervalSet (+32% decode), 256K slot parking (0.24-0.27 s), and pinned Zen 5 0-VRAM Vision (1.85 s).",
+                "Held all 15,744 experts in 128 GiB GDDR6 (Zipf HOT BFP2_b + 5-core RISC-V COLD BH-TQ1_75, zero NVMe repack across v5.1-v6.2), added M10c 73.3 TFLOP/s BFP8_K indexing (26.4x), built 4-lane SmartQueue (P0-P3 DRR, bit-exact YOCO kv_only=1 max_diff=0.00e+00, exact doubling-chunk fast_lcp, 80 GiB / 64-slot FastSlotBuf), and fused M12 v4.2 Zero-PCIe wq_b -> SPARSE_ATTN (SFPU O_ACC + 4-core BFP8_KV + L1 cache) -> wo_chain (13.56 ms/L, 3.05x, cos=0.9999974) with host-gap elimination.",
               measuredImpact:
-                "Delivered 116.66 avg / 153.43 peak tok/s directly (119.54 / 157.40 tok/s via LiteLLM, 7.86x over PP=4), 3.59 s 1K TTFT (39.9x faster), 7/7 256K Needle PASS (62.99 tok/s, 101.86 GiB free RAM), 0/480 canary, and 28/28 E2E PASS."
+                "Sustained 116.20 avg / 150.86 peak tok/s decode (0 regression, 7/7 PASS, 0/480 canary, 92.4%-98.2% BH util), 1K 2.43 s (58.9x vs PP=4), 64K 61.99 s (1,057 t/s), 256K 247.11 s (1,061 t/s), 1M 1,121.67 s (18m 42s lossless) / 953.70 s (15m 54s M11 Fast, exact e=6 decode), 1M warm 129 ms dT=4 / 599 ms 0.98 GB RAM restore (94.3-98.0 GiB free RAM), SmartQueue S4a P0 10.48 s (fast_lcp 116 ms @ 99.93%), and 1.80 s 0-VRAM Vision."
             }
           },
           {
@@ -765,11 +779,11 @@ window.CHRONICLE_DATA = {
       },
       {
         id: "era-3",
-        tabLabel: "748.5B TP=4 & 공개",
-        period: "2026.12.15 - 2026.12.24",
-        title: "자가 증폭 메모리, 에이전트 95/100 파일럿, 748.5B 가상 1-GPU TP=4",
+        tabLabel: "748.5B 1M & 공개",
+        period: "2026.12.15 - 2026.12.26",
+        title: "자가 증폭 메모리, 에이전트 95/100 파일럿, 748.5B 1M Zero-PCIe TP=4 (v6.2)",
         summary:
-          "직접 구축한 2-노드 로컬 랩으로 의사결정 2,119건을 정제해 메모리로 환류하고, 4x Blackhole 128 GiB GDDR6에 748.5B MoE 15,744개 전문가를 모두 상주시켜 평균 116.66 / 피크 153.43 tok/s를 달성했습니다.",
+          "2-노드 로컬 랩으로 의사결정 2,119건을 정제해 환류하고 95/100 실전 에이전트를 검증했으며, 15,744개 전문가를 128 GiB GDDR6에 상주시킨 748.5B MoE를 v6.2 M12 v4.2(풀 1M, 116.20 / 150.86 tok/s 디코드, >1,050 tok/s 무손실 프리필, 98.2% BH 활용률, 4-레인 SmartQueue)로 완성했습니다.",
         plate: {
           src: "./assets/era_silicon_longcontext.jpg",
           alt: "광학 코발트 경로가 가로지르는 정밀 다중 다이 다크 실리콘 타일 매트릭스 등각 촬영 사진",
@@ -814,21 +828,21 @@ window.CHRONICLE_DATA = {
             }
           },
           {
-            date: "2026.12.23 - 12.24",
-            stack: "DeepSeek-V4.1-Flash 748.5B / bh-gsq-tp4 M8.2-v3 + Wave 5B",
-            impact: "3.49 -> 116.66 avg / 153.43 peak tok/s (33.4x), 256K 7/7",
-            title: "48시간 베어메탈 돌파: 748.5B MoE 가상 1-GPU TP=4 100% GDDR6 완성",
+            date: "2026.12.23 - 12.26",
+            stack: "DeepSeek-V4.1-Flash 748.5B / bh-gsq-tp4 v6.2 (M12 v4.2 + SmartQueue)",
+            impact: "1M 컨텍스트, 116.20/150.86 디코드, >1,050 t/s 프리필, 98.2% 활용률",
+            title: "748.5B MoE 베어메탈 진화: 0.92 tok/s 스핀 실패에서 v6.2 1M Zero-PCIe TP=4 & SmartQueue까지",
             summary:
-              "스핀 경합 0.92 tok/s 실패에서 시작해 15,744개 전문가 100% GDDR6 상주, 가상 1-GPU 대칭 TP=4, IntervalSet O(log M), 256K 슬롯 파킹, 0-VRAM Vision으로 33.4배 가속을 이끌어 냈습니다.",
+              "0.92 tok/s 스핀 실패와 14.85 tok/s PP=4 버블, v5.1 M8.2-v3(256K)을 넘어 v6.2 M12 v4.2에서 풀 1M 컨텍스트, 3.05x Zero-PCIe 온칩 어텐션 체인, >1,050 tok/s 무손실 프리필, 129 ms / 599 ms 1M 웜 복원, 4-레인 SmartQueue 선점을 완성했습니다.",
             autopsy: {
               symptom:
-                "순수 CPU(3.49 tok/s)에서 첫 가속 시도(동적 BAR4 업로드 + 72스레드 스핀)는 0.92-3.36 tok/s로 오히려 느려졌고, 100% GDDR6 상주를 이룬 PP=4 단계에서도 파이프라인 직렬 버블 때문에 14.85 tok/s와 1K TTFT 143 s 한계에 묶였습니다.",
+                "순수 CPU(3.49 tok/s)에서 첫 동적 BAR4 + 72스레드 스핀 시도는 0.92 tok/s로 추락했고, 100% GDDR6 PP=4는 14.85 tok/s / 1K TTFT 143.09 s에 묶였습니다. v5.1 M8.2-v3가 256K에서 116.66 / 153.43 tok/s를 돌파한 뒤에도 1M 확장에서는 41.4 ms/L PCIe 어텐션 왕복, ~373 s FIFO HOL 블로킹, 샘플링 fast_lcp()의 23번 토큰 충돌 버그가 드러났습니다.",
               rootCause:
-                "BRISC 소프트웨어 디퀀트(84.6 GB/s)는 하드웨어 네이티브 BFP2_b(2,469 GB/s, 29x)에 크게 뒤처졌고, 균일 27 GiB 분할은 칩 1-3에서 10.74 s 직렬 CPU 스톨을 불렀습니다. 또한 --experts 4는 한국어->중국어 드리프트(hangul=0)를, BH_DEC_OVERLAP=1 활성 스핀은 Ryzen 9700X SMT 경합으로 119.4 -> 66.1 tok/s 속도 저하를 일으켰습니다.",
+                "PP=4는 480개 Tensix 코어의 75%를 놀렸고, 분리된 wq_b / 어텐션 / wo_chain은 Q/K/V를 PCIe로 왕복시켰으며, 호스트 갭과 GOMP_CPU_AFFINITY=0-7이 프리필을 늦췄습니다. 연속 배칭은 1M KV를 분할시켰고 샘플링 앵커는 65K 문서의 23번 토큰 차이를 놓쳤습니다.",
               breakthrough:
-                "Zipf 열도 티어링(HOT BFP2_b 2,828 + 4코어 RISC-V COLD BH-TQ1_75 12,916)으로 15,744/15,744 전문가를 100% GDDR6에 올리고, 4칩을 단일 가상 GPU 대칭 TP=4(M7.2 85.10 -> M8.2-v3 + Wave 5B)로 재설계했습니다. M8d-v2 스트리밍 Dense(-33.8% prefill), IntervalSet(+32% decode), 256K 슬롯 파킹(0.24-0.27 s), 고정 Zen 5 0-VRAM CPU Vision(1.85 s)을 결합했습니다.",
+                "15,744 전문가를 128 GiB GDDR6에 100% 상주(Zipf HOT BFP2_b + 5코어 RISC-V COLD BH-TQ1_75, v5.1-v6.2 NVMe 재패킹 0회)시킨 채 M10c 73.3 TFLOP/s BFP8_K 인덱서(26.4x), 4-레인 SmartQueue(P0-P3 DRR, 비트 동일 YOCO kv_only=1 max_diff=0.00e+00, 정확 배수 청크 fast_lcp, 80 GiB / 64슬롯 FastSlotBuf), 그리고 M12 v4.2 Zero-PCIe 온칩 체인 wq_b -> SPARSE_ATTN(SFPU O_ACC + 4코어 BFP8_KV + 영구 L1 캐시) -> wo_chain(13.56 ms/L, 3.05x, cos=0.9999974)과 호스트 갭 제거를 통합했습니다.",
               measuredImpact:
-                "직접 116.66 avg / 153.43 peak tok/s(LiteLLM 경유 119.54 / 157.40 tok/s, PP=4 대비 7.86x), 1K TTFT 3.59 s(39.9x 단축), 256K 7/7 Needle PASS(62.99 tok/s, 잔여 RAM 101.86 GiB), 0/480 canary 및 28/28 E2E PASS를 달성했습니다."
+                "디코드 회귀 0%로 평균 116.20 / 피크 150.86 tok/s(7/7 PASS, 0/480 canary, 92.4%-98.2% BH 활용률), 1K 2.43 s(PP=4 대비 58.9x), 64K 61.99 s(1,057 t/s), 256K 247.11 s(1,061 t/s), 1M 1,121.67 s(18m 42s 무손실) / 953.70 s(15m 54s M11 Fast, 정확 e=6 디코드), 실제 1M 웜 129 ms(dT=4) / 599 ms(0.98 GB RAM 복원, 잔여 RAM 94.3-98.0 GiB), SmartQueue S4a P0 10.48 s(fast_lcp 116 ms @ 99.93%), 0-VRAM 비전 1.80 s를 달성했습니다."
             }
           },
           {
@@ -858,48 +872,48 @@ window.CHRONICLE_DATA = {
     en: [
       {
         id: "deepseek-tp4",
-        tabLabel: "748.5B TP=4 Bare Metal",
-        headline: "All 15,744 experts of 748.5B MoE resident inside one 128 GiB desktop",
+        tabLabel: "748.5B 1M Bare Metal",
+        headline: "All 15,744 experts of 748.5B MoE in 128 GiB GDDR6 at full 1M context (v6.2)",
         description:
-          "Eliminated PP=4 serial pipeline bubbles (14.85 tok/s) by unifying four Blackhole P300c chips into one virtual-GPU symmetric TP=4 runtime (M8.2-v3 + Wave 5B) with 256K context and 0-VRAM vision.",
+          "Progressed from PP=4 bubbles (14.85 tok/s) and v5.1 M8.2-v3 (256K) to v6.2 M12 v4.2: Zero-PCIe On-Chip Sparse Attention Chain (13.56 ms/L, 3.05x), >1,050 tok/s lossless prefill, 4-lane SmartQueue preemption, and 0-VRAM vision.",
         specs: [
           {
             label: "Target node / silicon",
-            value: "QB2-Node (4x Blackhole P300c, 480 Tensix / 2,400 RISC-V, 128 GiB GDDR6)"
+            value: "QB2-Node (4x Blackhole P300c, 480 Tensix / 2,400 RISC-V, 128 GiB GDDR6, 98.2% util)"
           },
           {
             label: "Primary bottlenecks",
-            value: "PP=4 75% idle pipeline bubbles, 63K-node linear cache scans, SMT spin contention"
+            value: "PP=4 75% idle bubbles, 41.4 ms/L PCIe attention round-trips, ~373 s FIFO HOL block, token-23 fast_lcp collision"
           },
           {
             label: "Winning architecture",
             value:
-              "HOT BFP2_b (2,828) + COLD BH-TQ1_75 (12,916) Zipf tiering, M8d-v2 streaming Dense, IntervalSet O(log M), 0-VRAM Zen 5 Vision"
+              "HOT BFP2_b + COLD BH-TQ1_75 (0 NVMe repack), M12 v4.2 Zero-PCIe chain, M10c 73.3 TFLOP/s indexer, 4-lane SmartQueue (kv_only=1) + 80 GiB / 64-slot FastSlotBuf"
           },
           {
             label: "Rejected alternatives",
             value:
-              "--experts 4 (Korean->Chinese drift), BH_DEC_OVERLAP=1 (119.4 -> 66.1 tok/s SMT drop), GPU-resident Vision (evicts experts)"
+              "Global --experts 4 (KO->ZH drift), BH_DEC_OVERLAP=1 (SMT drop), continuous batching (splits 1M), Hybrid CLS-v2 Online-TTT (3-4x prefill overhead vs 0.98 GB/1M KV)"
           }
         ],
         metrics: [
           {
-            label: "Avg / peak decode (direct / LiteLLM)",
-            value: "116.66 / 153.43 tok/s",
+            label: "Decode & Zero-PCIe on-chip chain",
+            value: "116.20 / 150.86 tok/s",
             barPct: 100,
-            note: "33.4x over CPU 3.49 tok/s, 7.86x over PP=4 (LiteLLM 119.54 / 157.40)"
+            note: "0 decode regression from v5.1, 13.56 ms/L (3.05x vs 41.4 ms/L), 92.4%-98.2% BH util"
           },
           {
-            label: "1K cold TTFT / multi-turn slot restore",
-            value: "3.59 s / 0.24 s",
-            barPct: 96,
-            note: "39.9x faster than PP=4 143 s, 256K 7/7 Needle PASS (62.99 tok/s)"
+            label: "1M cold prefill & active / RAM warm",
+            value: "18m 42s / 129 ms",
+            barPct: 97,
+            note: "1K 2.43 s (58.9x vs PP=4), 64K-256K 1,057-1,061 t/s, M11 Fast 15m 54s, 0.98 GB restore 599 ms"
           },
           {
-            label: "GDDR6 expert residency / Vision VRAM",
-            value: "100% / 0 MiB",
+            label: "SmartQueue preemption & 0-VRAM Vision",
+            value: "10.48 s P0 / 0 MiB",
             barPct: 100,
-            note: "15,744/15,744 experts resident in GDDR6, pinned Zen 5 Vision TTFT 1.85 s"
+            note: "fast_lcp 116 ms @ 99.93%, kills ~373 s FIFO HOL, 15,744 experts GDDR6, Vision 1.80 s"
           }
         ]
       },
@@ -1102,48 +1116,48 @@ window.CHRONICLE_DATA = {
     ko: [
       {
         id: "deepseek-tp4",
-        tabLabel: "748.5B TP=4 베어메탈",
-        headline: "단일 128 GiB 데스크톱에 748.5B MoE 15,744개 전문가 100% 상주",
+        tabLabel: "748.5B 1M 베어메탈",
+        headline: "단일 128 GiB 데스크톱에서 748.5B MoE 15,744 전문가 100% 상주 + 풀 1M (v6.2)",
         description:
-          "PP=4 파이프라인 버블(14.85 tok/s)을 깨고 4개 Blackhole P300c를 단일 가상 GPU 대칭 TP=4(M8.2-v3 + Wave 5B)로 통합해 상용 API급 디코드, 256K 컨텍스트, 0-VRAM 비전을 동시에 구현했습니다.",
+          "PP=4 버블(14.85 tok/s)과 v5.1 M8.2-v3(256K)을 넘어 v6.2 M12 v4.2 Zero-PCIe 온칩 어텐션 체인(13.56 ms/L, 3.05x), >1,050 tok/s 무손실 프리필, 4-레인 SmartQueue 선점, 0-VRAM 비전을 완성했습니다.",
         specs: [
           {
             label: "대상 노드 / 실리콘",
-            value: "QB2-Node (4x Blackhole P300c, 480 Tensix / 2,400 RISC-V, 128 GiB GDDR6)"
+            value: "QB2-Node (4x Blackhole P300c, 480 Tensix / 2,400 RISC-V, 128 GiB GDDR6, 98.2% 활용률)"
           },
           {
             label: "핵심 병목",
-            value: "PP=4 75% 유휴 파이프라인 버블, 63K 노드 캐시 선형 스캔, SMT 스핀 경합"
+            value: "PP=4 75% 유휴 버블, 41.4 ms/L PCIe 어텐션 왕복, ~373 s FIFO HOL, 23번 토큰 fast_lcp 충돌"
           },
           {
             label: "채택한 해법",
             value:
-              "HOT BFP2_b(2,828) + COLD BH-TQ1_75(12,916) Zipf 티어링, M8d-v2 스트리밍 Dense, IntervalSet O(log M), 0-VRAM Zen 5 Vision"
+              "HOT BFP2_b + COLD BH-TQ1_75(재패킹 0회), M12 v4.2 Zero-PCIe 체인, M10c 73.3 TFLOP/s 인덱서, 4-레인 SmartQueue(kv_only=1) + 80 GiB / 64슬롯 FastSlotBuf"
           },
           {
             label: "기각한 대안",
             value:
-              "--experts 4(한국어->중국어 드리프트), BH_DEC_OVERLAP=1(119.4->66.1 tok/s SMT 저하), GPU 상주 Vision(전문가 퇴거)"
+              "전역 --experts 4(한->중 드리프트), BH_DEC_OVERLAP=1(SMT 저하), 연속 배칭(1M 분할), Hybrid CLS-v2 Online-TTT(0.98 GB/1M KV 대비 3-4배 프리필 손실)"
           }
         ],
         metrics: [
           {
-            label: "평균 / 피크 디코드 (직접 / LiteLLM)",
-            value: "116.66 / 153.43 tok/s",
+            label: "디코드 & Zero-PCIe 온칩 체인",
+            value: "116.20 / 150.86 tok/s",
             barPct: 100,
-            note: "CPU 3.49 tok/s 대비 33.4x, PP=4 대비 7.86x (LiteLLM 119.54 / 157.40)"
+            note: "v5.1 대비 디코드 회귀 0%, 13.56 ms/L(3.05x vs 41.4 ms/L), 92.4%-98.2% BH 활용률"
           },
           {
-            label: "1K 콜드 TTFT / 멀티턴 슬롯 복원",
-            value: "3.59 s / 0.24 s",
-            barPct: 96,
-            note: "PP=4 143 s 대비 39.9x 단축, 256K 7/7 Needle PASS (62.99 tok/s)"
+            label: "1M 콜드 프리필 & 활성 / RAM 웜",
+            value: "18m 42s / 129 ms",
+            barPct: 97,
+            note: "1K 2.43 s(PP=4 대비 58.9x), 64K-256K 1,057-1,061 t/s, M11 Fast 15m 54s, 0.98 GB 복원 599 ms"
           },
           {
-            label: "GDDR6 전문가 상주율 / 비전 VRAM",
-            value: "100% / 0 MiB",
+            label: "SmartQueue 선점 & 0-VRAM 비전",
+            value: "P0 10.48 s / 0 MiB",
             barPct: 100,
-            note: "15,744/15,744 전문가 모두 GDDR6 상주, 고정 Zen 5 비전 TTFT 1.85 s"
+            note: "fast_lcp 116 ms @ 99.93%, ~373 s FIFO HOL 제거, 15,744 전문가 GDDR6, 비전 1.80 s"
           }
         ]
       },
@@ -1340,11 +1354,11 @@ window.CHRONICLE_DATA = {
         {
           name: "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
           url: "https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
-          date: "2026-12-24",
-          hardware: "4x Blackhole P300c / bh-gsq-tp4 + Strata",
-          era: "Era 3 Summit",
+          date: "2026-12-26",
+          hardware: "4x Blackhole P300c / bh-gsq-tp4 v6.2 (M12 v4.2 + SmartQueue)",
+          era: "Era 3 Summit (v6.2)",
           role:
-            "748.5B MoE virtual 1-GPU symmetric TP=4 bare-metal package. All 15,744 experts resident in 128 GiB GDDR6, 116.66 avg / 153.43 peak tok/s, 256K context, 0.24 s slot restore, 0-VRAM Zen 5 Vision."
+            "748.5B MoE virtual 1-GPU TP=4 (15,744 experts 100% GDDR6, zero repack). Full 1M context, 116.20 avg / 150.86 peak tok/s decode, Zero-PCIe chain (13.56 ms/L, 98.2% util), >1,050 t/s lossless prefill (1M 18m 42s / 15m 54s M11 Fast), 129 ms / 599 ms 1M warm restore, 4-lane SmartQueue, 1.80 s 0-VRAM Vision, OpenAI + Anthropic APIs."
         },
         {
           name: "muse-glimmer-1.5-30b-tenstorrent-uncensored-qb2",
@@ -1418,11 +1432,11 @@ window.CHRONICLE_DATA = {
         {
           name: "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
           url: "https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
-          date: "2026-12-24",
-          hardware: "4x Blackhole P300c / bh-gsq-tp4 + Strata",
-          era: "Era 3 정점",
+          date: "2026-12-26",
+          hardware: "4x Blackhole P300c / bh-gsq-tp4 v6.2 (M12 v4.2 + SmartQueue)",
+          era: "Era 3 정점 (v6.2)",
           role:
-            "748.5B MoE 가상 1-GPU 대칭 TP=4 베어메탈 패키지. 15,744개 전문가 100% GDDR6 상주, 평균 116.66 / 피크 153.43 tok/s, 256K 컨텍스트, 0.24 s 슬롯 복원, 0-VRAM Zen 5 비전."
+            "748.5B MoE 가상 1-GPU TP=4 (15,744 전문가 100% GDDR6, 재패킹 0회). 풀 1M 컨텍스트, 116.20 avg / 150.86 peak tok/s 디코드, Zero-PCIe 체인(13.56 ms/L, 98.2% 활용률), >1,050 t/s 무손실 프리필(1M 18m 42s / M11 15m 54s), 129 ms / 599 ms 1M 웜 복원, 4-레인 SmartQueue, 1.80 s 0-VRAM 비전, OpenAI + Anthropic 단독 API."
         },
         {
           name: "muse-glimmer-1.5-30b-tenstorrent-uncensored-qb2",

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="mb-title mb-desc">
-  <title id="mb-title">748.5B MoE Memory Budget Compression &amp; Physical Tier Split</title>
-  <desc id="mb-desc">Diagram showing how the 748.5B DeepSeek-V4.1-Flash model (~1,497 GB in BF16) compresses via GSQ-RCO IQ1_M quantization and splits across 127.40 / 127.50 GiB (99.92%) of 4x Blackhole GDDR6 and 249.3 GiB of Host DDR5 (101.86 GiB free) with 0-VRAM CPU Vision.</desc>
+  <title id="mb-title">748.5B MoE Memory Budget Compression &amp; Physical Tier Split (v6.2 1M)</title>
+  <desc id="mb-desc">Diagram showing how the 748.5B DeepSeek-V4.1-Flash model (~1,497 GB in BF16) compresses via GSQ-RCO IQ1_M quantization and splits across 127.40 / 127.50 GiB (99.92%) of 4x Blackhole GDDR6 and 249.3 GiB of Host DDR5 (94.3 to 98.0 GiB free post-1M, 0.01 GiB swap) with an 80 GiB / 64-slot FastSlotBuf pool and 0-VRAM CPU Vision.</desc>
   <defs>
     <marker id="mb-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1A56DB"/>
@@ -29,7 +29,7 @@
 
   <!-- Title and Subtitle -->
   <text x="24" y="32" class="t-head">748.5B MoE Memory Budget Compression &amp; Physical Tier Split</text>
-  <text x="24" y="54" class="t-sub">GSQ-RCO (IQ1_M, 100.2% recovery) and Host DDR5 tiering fit a ~1,497 GB BF16 model into 4x Blackhole GDDR6 (127.50 GiB)</text>
+  <text x="24" y="54" class="t-sub">GSQ-RCO (IQ1_M, 100.2% recovery) and Host DDR5 tiering fit a ~1,497 GB BF16 model plus 1M context into QB2 (v6.2)</text>
 
   <!-- Band 1: Linear Compression Funnel (y=76 to 192) -->
   <!-- Row A: BF16 Baseline (~1,497 GB -> 580 px) -->
@@ -52,7 +52,7 @@
   <text x="246" y="180" class="t-val-a">TP=4 16x16 tile repack → 127.40 GiB GDDR6</text>
 
   <path d="M 286 142 L 286 156 L 680 156 L 680 202" class="flow-s" marker-end="url(#mb-arr-slate)"/>
-  <text x="690" y="176" class="t-note">Sparse lookup &amp; Vision → Host DDR5</text>
+  <text x="690" y="176" class="t-note">Sparse lookup, 1M slots &amp; Vision → Host DDR5</text>
 
   <line x1="24" y1="194" x2="936" y2="194" class="rule"/>
 
@@ -128,22 +128,22 @@
   <line x1="508" y1="210" x2="508" y2="532" class="rule"/>
 
   <!-- Band 2 Right: Host DDR5 RAM (x=526..936, width=410) -->
-  <text x="526" y="220" class="t-sec">Host DDR5-5600 RAM (249.3 GiB OS usable)</text>
-  <text x="526" y="238" class="t-note">Engram sparse lookup · 256K slot parking · 0-VRAM Vision (45.3 GB/s)</text>
+  <text x="526" y="220" class="t-sec">Host DDR5-5600 RAM (249.3 GiB · v6.2 Full 1M)</text>
+  <text x="526" y="238" class="t-note">Engram sparse lookup · 1M FastSlotBuf pool · 0-VRAM Vision (45.3 GB/s)</text>
 
   <rect x="526" y="262" width="169" height="36" rx="2" fill="#334155"/>
   <text x="610" y="284" text-anchor="middle" class="t-bar-w">Engram 103.0 GiB</text>
 
-  <rect x="696" y="262" width="72" height="36" fill="#64748B"/>
-  <text x="732" y="284" text-anchor="middle" class="t-bar-w">~44 GiB</text>
+  <rect x="696" y="262" width="78" height="36" fill="#64748B"/>
+  <text x="735" y="284" text-anchor="middle" class="t-bar-w">~47 GiB</text>
 
-  <rect x="769" y="262" width="3" height="36" fill="#1A56DB"/>
+  <rect x="775" y="262" width="4" height="36" fill="#1A56DB"/>
 
-  <rect x="773" y="262" width="163" height="36" rx="2" fill="#EDF1F6" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 2"/>
-  <text x="854" y="284" text-anchor="middle" class="t-val-a">101.86 GiB free</text>
+  <rect x="780" y="262" width="156" height="36" rx="2" fill="#EDF1F6" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="858" y="284" text-anchor="middle" class="t-val-a">94.3-98.0 GiB free</text>
 
   <text x="526" y="314" class="t-note">0 GiB</text>
-  <text x="769" y="314" text-anchor="middle" class="t-note">147.4 GiB used</text>
+  <text x="776" y="314" text-anchor="middle" class="t-note">~151 GiB used</text>
   <text x="936" y="314" text-anchor="end" class="t-note">249.3 GiB</text>
 
   <g transform="translate(526, 336)">
@@ -155,25 +155,25 @@
 
   <g transform="translate(526, 380)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#64748B"/>
-    <text x="16" y="11" class="t-lbl">Strata runtime + active KV + pinned DMA</text>
-    <text x="410" y="11" text-anchor="end" class="t-val">~43.4 GiB</text>
-    <text x="16" y="27" class="t-note">4x 40 MiB pinned staging buffers + OS page cache</text>
+    <text x="16" y="11" class="t-lbl">1M runtime + active KV + pinned DMA</text>
+    <text x="410" y="11" text-anchor="end" class="t-val">~47 GiB</text>
+    <text x="16" y="27" class="t-note">1M MLA+YOCO KV + 4x 40 MiB DMA staging + OS cache</text>
   </g>
 
   <g transform="translate(526, 424)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#0F172A"/>
-    <text x="16" y="11" class="t-lbl">DeepSeek-ViT (Q8_0 projector)</text>
+    <text x="16" y="11" class="t-lbl">DeepSeek-ViT (Q8_0, 0 MiB VRAM)</text>
     <text x="410" y="11" text-anchor="end" class="t-val">494 MiB</text>
-    <text x="16" y="27" class="t-note">Pinned to Zen 5 physical cores 0-7 · image TTFT 1.85 s</text>
+    <text x="16" y="27" class="t-note">Pinned to Zen 5 physical cores 0-7 · image TTFT 1.80 s</text>
   </g>
 
   <g transform="translate(526, 468)">
     <rect x="0" y="2" width="10" height="10" rx="1.5" fill="#1A56DB"/>
-    <text x="16" y="11" class="t-lbl">256K Slot-Parking pool (16 GiB cap)</text>
-    <text x="410" y="11" text-anchor="end" class="t-val-a">0.25 GB / slot</text>
-    <text x="16" y="27" class="t-note">CED+CSA2+FP4 (~890 B/tok) · cross-restore 0.24-0.27 s</text>
+    <text x="16" y="11" class="t-lbl">FastSlotBuf (80 GiB / 64 slots) + 16G prefix</text>
+    <text x="410" y="11" text-anchor="end" class="t-val-a">0.98 GB / 1M slot</text>
+    <text x="16" y="27" class="t-note">Lazy pool (CED+CSA2+FP4) · 1M restore 599 ms (4/4 PASS)</text>
   </g>
 
   <line x1="526" y1="506" x2="936" y2="506" class="rule"/>
-  <text x="526" y="525" class="t-val-a">Free RAM after 256K + 3 slots: 101.86 GiB (swap 0.01 GiB)</text>
+  <text x="526" y="525" class="t-val-a">Free RAM post-1M: 94.3 - 98.0 GiB (swap 0.01 GiB)</text>
 </svg>

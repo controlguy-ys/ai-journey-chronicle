@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 596" width="1000" height="596" role="img" aria-labelledby="ft-title ft-desc">
   <title id="ft-title">2-노드 로컬 AI 랩 및 훅 기반 지식 메모리 토폴로지</title>
-  <desc id="ft-desc">클라이언트 계층이 Spark-Node의 로컬 LiteLLM OSS 라우터를 통해 QB2-Node 4x Blackhole 중량 추론 노드와 로컬 폴백 서비스로 라우팅되고, Dev-Workstation의 5대 라이프사이클 훅이 BGE-M3와 SQLite FTS5로 2,119건의 의사결정 메모리를 자동 환류하는 아키텍처 도식.</desc>
+  <desc id="ft-desc">클라이언트 계층이 Spark-Node의 로컬 LiteLLM OSS 라우터를 통해 QB2-Node 4x Blackhole 중량 추론 노드(DeepSeek-V4.1-Flash v6.2 M12 v4.2 1M 컨텍스트 및 SmartQueue)와 로컬 폴백 서비스로 라우팅되고, Dev-Workstation의 5대 라이프사이클 훅이 BGE-M3와 SQLite FTS5로 2,119건의 의사결정 메모리를 자동 환류하는 아키텍처 도식.</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4A5564"/>
@@ -18,7 +18,7 @@
     .t-zone   { font: 700 12.5px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
     .t-zone-a { font: 700 13px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
     .t-node   { font: 700 13px/1.3 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #10151C; }
-    .t-meta   { font: 400 11.5px/1.35 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
+    .t-meta   { font: 400 11px/1.35 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; font-variant-numeric: tabular-nums; }
     .t-edge   { font: 600 11px/1.2 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #4A5564; }
     .t-edge-a { font: 700 11px/1.2 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #1A56DB; }
     .t-edge-f { font: 600 11px/1.2 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; fill: #B8421E; }
@@ -81,8 +81,8 @@
 
   <rect x="682" y="148" width="280" height="66" rx="3" class="subbox-a"/>
   <text x="694" y="169" class="t-node">DeepSeek-V4.1-Flash (748.5B MoE)</text>
-  <text x="694" y="187" class="t-meta">TP=4 M8.2-v3, 116.66 avg / 153.43 peak tok/s</text>
-  <text x="694" y="203" class="t-meta">256K 컨텍스트, 0-VRAM CPU Vision, 슬롯 파킹</text>
+  <text x="694" y="187" class="t-meta">v6.2 M12 v4.2 · 116.2 / 150.9 tok/s · 1M ctx</text>
+  <text x="694" y="203" class="t-meta">&gt;1,050 t/s 프리필 · SmartQueue · 0-VRAM 비전</text>
 
   <rect x="682" y="224" width="280" height="64" rx="3" class="subbox"/>
   <text x="694" y="245" class="t-node">Qwen4-35B-A3B 베어메탈 tt-lab</text>

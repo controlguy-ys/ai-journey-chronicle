@@ -158,7 +158,7 @@ section[id] {
   border-top: 1px solid var(--line-dark);
 }
 
-/* Control Strip: 5-Stage Tablist + 4-Workload Switch + Playback Utilities */
+/* Control Strip: 6-Stage Tablist + 4-Workload Switch + Playback Utilities */
 .hw-sim-controls {
   display: flex;
   flex-direction: column;
@@ -166,8 +166,8 @@ section[id] {
 }
 
 .hw-sim-stage-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
   border-bottom: 1px solid var(--line-dark);
   gap: 0;
@@ -178,12 +178,12 @@ section[id] {
   appearance: none;
   background: transparent;
   border: 0;
-  padding: 0.875rem 1.125rem;
+  padding: 0.8rem 0.7rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.15rem;
-  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -675,6 +675,11 @@ section[id] {
   font-weight: 600;
 }
 
+.data-table td.num {
+  white-space: normal;
+  word-break: keep-all;
+}
+
 /* ==========================================================================
    Section: Quantization, Kernels & Industry Comparison (#kernels)
    ========================================================================== */
@@ -763,6 +768,25 @@ section[id] {
    Responsive Breakpoints (Desktop 1440/1366, Tablet <= 1080, Mobile 390x844)
    ========================================================================== */
 @media (max-width: 1080px) {
+  .hw-sim-stage-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hw-sim-tab {
+    padding: 0.75rem 0.75rem;
+    white-space: normal;
+    border-bottom: 1px solid var(--line-dark);
+  }
+
+  .hw-sim-tab:nth-child(3n + 2),
+  .hw-sim-tab:nth-child(3n + 3) {
+    border-left: 1px solid var(--line-dark);
+  }
+
+  .hw-sim-tab:nth-last-child(-n + 3) {
+    border-bottom: 0;
+  }
+
   .hw-sim-telemetry {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -859,18 +883,26 @@ section[id] {
 
   .hw-sim-tab {
     flex: none;
-    padding: 0.7rem 0.75rem;
+    padding: 0.7rem 0.7rem;
     white-space: normal;
+    border-left: 0;
     border-bottom: 1px solid var(--line-dark);
+  }
+
+  .hw-sim-tab:nth-child(3n + 2),
+  .hw-sim-tab:nth-child(3n + 3) {
+    border-left: 0;
   }
 
   .hw-sim-tab:nth-child(2n) {
     border-left: 1px solid var(--line-dark);
   }
 
-  .hw-sim-tab:last-child {
-    grid-column: 1 / -1;
-    border-left: 0;
+  .hw-sim-tab:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--line-dark);
+  }
+
+  .hw-sim-tab:nth-last-child(-n + 2) {
     border-bottom: 0;
   }
 

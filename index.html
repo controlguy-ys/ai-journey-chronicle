@@ -85,13 +85,13 @@
               data-svg-en="./assets/chart_trial_breakthrough.svg"
               data-svg-ko="./assets/ko/chart_trial_breakthrough.svg"
               data-i18n-alt="fig1Alt"
-              alt="Decode throughput progression for DeepSeek-V4.1-Flash 748.5B from CPU 3.49 tok/s to virtual 1-GPU TP=4 at 116.66 avg and 153.43 peak tok/s"
+              alt="Decode throughput progression for DeepSeek-V4.1-Flash 748.5B from CPU 3.49 tok/s through M8.2-v3 256K to v6.2 M12 v4.2 1M with Zero-PCIe chain and SmartQueue at 116.20 avg and 150.86 peak tok/s"
               width="960"
               height="540"
             >
           </div>
           <figcaption class="visual-caption">
-            <span data-i18n="fig1Caption">Measured decode progression for DeepSeek-V4.1-Flash-1214 (748.5B MoE). Moving past spin-contention regression (0.92 tok/s) and PP=4 serial bubbles (14.85 tok/s), symmetric TP=4 M8.2-v3 + Wave 5B reached 116.66 avg / 153.43 peak tok/s directly (119.54 / 157.40 tok/s through LiteLLM).</span>
+            <span data-i18n="fig1Caption">Measured progression for DeepSeek-V4.1-Flash-1214 (748.5B MoE). Moving past spin-contention regression (0.92 tok/s), PP=4 bubbles (14.85 tok/s), and v5.1 M8.2-v3 (256K: 116.66 / 153.43 tok/s), v6.2 M12 v4.2 holds 116.20 avg / 150.86 peak tok/s decode with zero regression while scaling 4x to full 1M context, >1,050 tok/s lossless prefill (98.2% BH util), and 4-lane SmartQueue preemption.</span>
             <a href="./deepseek-qb2.html" data-i18n="fig1Link">Open the 4-chip Blackhole hardware simulator and deep dive -></a>
           </figcaption>
         </figure>
@@ -180,10 +180,10 @@
           <p class="table-note" data-i18n="t1Note">Note: Listed bandwidths are vendor theoretical peaks. Effective decode utilization typically lands at 60-85% after DRAM refresh, interconnect overhead, and KV reads. Speculative decoding (DFlash-2, MTP, DSpark-3) emits multiple tokens per weight load, surpassing the single-token bandwidth ceiling.</p>
         </div>
 
-        <!-- Native HTML Comparison Table 2: DeepSeek-V4.1-Flash 256K Context Scaling -->
+        <!-- Native HTML Comparison Table 2: DeepSeek-V4.1-Flash v6.2 1M Context Scaling -->
         <div class="research-block" data-reveal>
-          <h3 data-i18n="t2Heading">748.5B DeepSeek-V4.1-Flash (M8.2-v3 + Wave 5B) context scaling on silicon</h3>
-          <p data-i18n="t2Intro">Measured prefill, decode, and host slot-parking footprint with all 15,744 experts resident in 128 GiB GDDR6 across a 32x context expansion from 8K to 256K tokens.</p>
+          <h3 data-i18n="t2Heading">748.5B DeepSeek-V4.1-Flash (v6.2 M12 v4.2) 1M context scaling on silicon</h3>
+          <p data-i18n="t2Intro">Measured lossless M12 v4.2 cold prefill, opt-in M11 Fast cold prefill, real 1M active KV warm TTFT, and 0.98 GB RAM slot restore across 1K to 1M tokens with all 15,744 experts resident in 128 GiB GDDR6.</p>
           <div class="table-scroll">
             <table class="data-table">
               <thead>
@@ -191,52 +191,66 @@
                   <th scope="col" data-i18n="t2ColCtx">Context length</th>
                   <th scope="col" class="num" data-i18n="t2ColTtft">Cold TTFT</th>
                   <th scope="col" class="num" data-i18n="t2ColPrefill">Prefill speed</th>
-                  <th scope="col" class="num" data-i18n="t2ColDecode">Decode / restore</th>
+                  <th scope="col" class="num" data-i18n="t2ColDecode">Decode / M11 / warm</th>
                   <th scope="col" data-i18n="t2ColState">Verification and memory state</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>1K</td>
-                  <td class="num">3.59 s</td>
-                  <td class="num">285.2 tok/s</td>
-                  <td class="num">116.66 avg / 153.43 peak</td>
-                  <td data-i18n="t2R1State">39.9x faster than PP=4 1K TTFT (143 s), 0/480 canary PASS</td>
+                  <td class="num">2.43 s</td>
+                  <td class="num">421 tok/s</td>
+                  <td class="num" data-i18n="t2R1Decode">116.20 avg / 150.86 peak</td>
+                  <td data-i18n="t2R1State">58.9x faster than PP=4 1K TTFT (143.09 s), 7/7 PASS, 0/480 canary</td>
                 </tr>
                 <tr>
                   <td>4K</td>
-                  <td class="num">11.43 s</td>
-                  <td class="num">358.4 tok/s</td>
-                  <td class="num" data-i18n="t2R2Decode">Slot restore 0.24 - 0.27 s</td>
-                  <td data-i18n="t2R2State">Multi-turn hit 0.27 s, cross-conversation slot restore 0.24 s</td>
+                  <td class="num">6.37 s</td>
+                  <td class="num">643 tok/s</td>
+                  <td class="num">77.2 - 96.9 tok/s</td>
+                  <td data-i18n="t2R2State">Zero-PCIe on-chip chain (13.56 ms/L, 3.05x vs 41.4 ms/L, cos=0.9999974)</td>
                 </tr>
                 <tr>
-                  <td>32K</td>
-                  <td class="num">61.77 s</td>
-                  <td class="num">530.5 tok/s</td>
-                  <td class="num">85.65 tok/s</td>
-                  <td data-i18n="t2R3State">Sustained long-context coding session band</td>
+                  <td>16K</td>
+                  <td class="num">17.46 s</td>
+                  <td class="num">938 tok/s</td>
+                  <td class="num">77.2 - 96.9 tok/s</td>
+                  <td data-i18n="t2R3State">100% GDDR6 residency (15,744 experts), 0 CPU lane, 0 fallbacks</td>
                 </tr>
                 <tr>
                   <td>64K</td>
-                  <td class="num">125.46 s</td>
-                  <td class="num">522.4 tok/s</td>
-                  <td class="num">82.14 tok/s</td>
-                  <td data-i18n="t2R4State">Host slot-parking footprint 0.07 GB</td>
-                </tr>
-                <tr>
-                  <td>128K</td>
-                  <td class="num">273.27 s</td>
-                  <td class="num">479.6 tok/s</td>
-                  <td class="num">76.63 tok/s</td>
-                  <td data-i18n="t2R5State">Host slot-parking footprint 0.13 GB</td>
+                  <td class="num">61.99 s</td>
+                  <td class="num">1,057 tok/s</td>
+                  <td class="num" data-i18n="t2R4Decode">54.12 s (1,211 t/s) M11</td>
+                  <td data-i18n="t2R4State">1.51x vs v6.0 lossless; SmartQueue fast_lcp warm hit 116 ms (99.93%)</td>
                 </tr>
                 <tr>
                   <td>256K</td>
-                  <td class="num">636.65 s</td>
-                  <td class="num">411.7 tok/s</td>
-                  <td class="num">62.99 tok/s</td>
-                  <td data-i18n="t2R6State">7/7 Needle PASS, 0.25 GB slot footprint, 101.86 GiB free RAM (0.01 GiB swap)</td>
+                  <td class="num">247.11 s</td>
+                  <td class="num">1,061 tok/s</td>
+                  <td class="num" data-i18n="t2R5Decode">63.9 tok/s (215.74 s M11)</td>
+                  <td data-i18n="t2R5State">2.58x vs v5.1 (636.65 s); SmartQueue eliminates ~373 s FIFO HOL block</td>
+                </tr>
+                <tr>
+                  <td>512K</td>
+                  <td class="num">518.96 s</td>
+                  <td class="num">1,010 tok/s</td>
+                  <td class="num">54.8 tok/s</td>
+                  <td data-i18n="t2R6State">1.45x vs v6.0 lossless; M10c 73.3 TFLOP/s BFP8_K indexer (26.4x)</td>
+                </tr>
+                <tr>
+                  <td data-i18n="t2R7Ctx">1M (Lossless)</td>
+                  <td class="num">1,121.67 s (18m 42s)</td>
+                  <td class="num">934 tok/s</td>
+                  <td class="num" data-i18n="t2R7Decode">36.9 tok/s (98.2% util)</td>
+                  <td data-i18n="t2R7State">7/7 Needle PASS, 94.3-98.0 GiB free RAM (0.01 GiB swap), 253 s faster than v6.0 M11</td>
+                </tr>
+                <tr>
+                  <td data-i18n="t2R8Ctx">1M (M11 / Warm)</td>
+                  <td class="num">953.70 s (15m 54s)</td>
+                  <td class="num">1,099 tok/s</td>
+                  <td class="num" data-i18n="t2R8Decode">129 ms dT=4 / 599 ms restore</td>
+                  <td data-i18n="t2R8State">Opt-in M11 Fast (exact e=6 decode); 0.98 GB RAM slot save 0.1 s (4/4 PASS)</td>
                 </tr>
               </tbody>
             </table>
@@ -281,10 +295,10 @@
                   <td><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md" target="_blank" rel="noopener noreferrer">llama-server</a></td>
                 </tr>
                 <tr>
-                  <td data-i18n="t3R4Eng">Bare-metal tt-lab / Strata Slot-Parking</td>
-                  <td data-i18n="t3R4Idx">Prefix-Affinity + SJF + IntervalSet O(log M)</td>
-                  <td data-i18n="t3R4Tier">100% GDDR6 MoE residency + Host RAM/NVMe KV + pinned CPU Vision</td>
-                  <td data-i18n="t3R4Trade">Zero MiB of the 128 GiB GDDR6 pool lost to vision or duplicate KV, delivering 0.24-0.27 s slot restore and 1.85 s vision TTFT together.</td>
+                  <td data-i18n="t3R4Eng">Bare-metal Strata FastSlotBuf + SmartQueue (v6.2)</td>
+                  <td data-i18n="t3R4Idx">Exact fast_lcp (116 ms) + 4-lane P0-P3 DRR + YOCO kv_only=1</td>
+                  <td data-i18n="t3R4Tier">100% GDDR6 MoE + 80 GiB / 64-slot DDR5 FastSlotBuf + pinned CPU Vision</td>
+                  <td data-i18n="t3R4Trade">Zero MiB GDDR6 lost to vision or KV; kills ~373 s FIFO HOL (P0 10.48 s) with 129 ms active 1M, 599 ms 0.98 GB RAM restore, and 1.80 s Vision TTFT.</td>
                   <td><a href="https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2" target="_blank" rel="noopener noreferrer" data-i18n="srcModelCard">Model Card</a></td>
                 </tr>
               </tbody>
@@ -295,20 +309,20 @@
         <!-- Deep Research Synthesis: Why these trials are real technical progress -->
         <div class="progress-insights" data-reveal>
           <article class="insight-item">
-            <h3 data-i18n="ins1Title">Software-managed SRAM and 4-chip symmetric TP=4 bandwidth aggregation</h3>
-            <p data-i18n="ins1Body">Unlike CUDA's hardware-managed caches, Blackhole exposes 480 Tensix cores and 2D NoC transfers directly to software. Replacing PP=4's 75% pipeline idle bubbles with a single virtual GPU TP=4 topology delivered a 7.86x decode speedup, proving full 4-chip GDDR6 bandwidth aggregation on bare metal.</p>
+            <h3 data-i18n="ins1Title">Software-managed SRAM, symmetric TP=4, and Zero-PCIe on-chip chains</h3>
+            <p data-i18n="ins1Body">Unlike CUDA's hardware-managed caches, Blackhole exposes 480 Tensix cores and 2D NoC transfers directly to software. Replacing PP=4's 75% idle bubbles with symmetric virtual 1-GPU TP=4 lifted decode 7.8x, and fusing v6.2 M12 v4.2 wq_b -> SPARSE_ATTN -> wo_chain on-chip (13.56 ms/L, 3.05x) pushed utilization to 92.4%-98.2%.</p>
             <p class="insight-cite"><span data-i18n="citeLabel">Sources:</span> <a href="https://github.com/tenstorrent/tt-metal" target="_blank" rel="noopener noreferrer">TT-Metalium</a>, <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer">PagedAttention (arXiv:2309.06180)</a></p>
           </article>
 
           <article class="insight-item">
-            <h3 data-i18n="ins2Title">GSQ-RCO sub-2-bit tiering and lossless DFlash-2 speculative decoding</h3>
-            <p data-i18n="ins2Body">Pairing importance-matrix mixed precision (GSQ-RCO) with Zipf hot/cold tiering (HOT BFP2_b plus COLD 1.75 bpw RISC-V unpack) keeps all 748.5B MoE parameters inside 128 GiB GDDR6, while block-diffusion drafting (DFlash-2) converts spare compute into multi-token decode acceleration.</p>
+            <h3 data-i18n="ins2Title">GSQ-RCO sub-2-bit tiering and lossless speculative decoding</h3>
+            <p data-i18n="ins2Body">Pairing importance-matrix mixed precision (GSQ-RCO) with Zipf hot/cold tiering (HOT BFP2_b plus COLD 1.75 bpw RISC-V unpack) keeps all 748.5B MoE parameters inside 128 GiB GDDR6 with zero NVMe repack across v5.1-v6.2, while DFlash-2 and DSpark-3 (461.0 us) convert spare compute into multi-token acceleration.</p>
             <p class="insight-cite"><span data-i18n="citeLabel">Sources:</span> <a href="https://arxiv.org/abs/2604.18556" target="_blank" rel="noopener noreferrer">ISTA-DASLab GSQ-RCO (arXiv:2604.18556)</a>, <a href="https://arxiv.org/abs/2602.06036" target="_blank" rel="noopener noreferrer">DFlash (arXiv:2602.06036)</a></p>
           </article>
 
           <article class="insight-item">
-            <h3 data-i18n="ins3Title">Translating 1M-context prefill research into cycle-level firmware</h3>
-            <p data-i18n="ins3Body">Adapting FlashAttention tiling, Sarathi-Serve chunked prefill, and Gated DeltaNet linear-sparse recurrence directly to Blackhole L1 SRAM and PCIe DMA budgets cut 1M-token prefill from 497.60 s to 58.35 s cold and 3.39 s warm from host RAM.</p>
+            <h3 data-i18n="ins3Title">Translating 1M-context prefill and preemptive slicing into bare-metal firmware</h3>
+            <p data-i18n="ins3Body">Cycle-level firmware cut Qwen4 1M prefill from 497.60 s to 58.35 s cold (3.39 s RAM), while M10c 73.3 TFLOP/s BFP8_K indexing, M12 v4.2 Zero-PCIe chains, and bit-exact YOCO kv_only=1 SmartQueue pushed 748.5B DeepSeek past 1,050 tok/s lossless prefill (1M in 18m 42s / 15m 54s M11 Fast; 129 ms active warm).</p>
             <p class="insight-cite"><span data-i18n="citeLabel">Sources:</span> <a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener noreferrer">Sarathi-Serve (arXiv:2403.02310)</a>, <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Gated DeltaNet (arXiv:2412.06464)</a></p>
           </article>
 

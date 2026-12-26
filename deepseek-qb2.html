@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Running 748.5B DeepSeek on Tenstorrent QuietBox 2</title>
-  <meta name="description" content="Bare-metal architecture teardown and interactive hardware simulator showing how all 15,744 experts of DeepSeek-V4.1-Flash reside in 128 GiB GDDR6 across four Blackhole P300c chips to hit 116.66 avg / 153.43 peak tok/s.">
+  <title>Running 748.5B DeepSeek on Tenstorrent QuietBox 2 (v6.2 · 1M Context)</title>
+  <meta name="description" content="Bare-metal architecture teardown and interactive hardware simulator for DeepSeek-V4.1-Flash v6.2 (M12 v4.2) on four Blackhole P300c chips: full 1M context, >1,050 tok/s lossless prefill, 116.20 avg / 150.86 peak decode, and SmartQueue preemption.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230C1117'/%3E%3Cpath d='M8 22L16 10l8 12' fill='none' stroke='%23639BFF' stroke-width='2.5' stroke-linecap='square'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@
         <div class="ds-hero-copy">
           <h1 class="ds-hero-title" data-i18n="heroTitle">Running 748.5B DeepSeek on four Blackhole chips</h1>
           <p class="ds-hero-summary">
-            <span data-i18n="heroSummaryPrefix">All 15,744 experts resident in 128 GiB GDDR6, driving 116.66 avg and 153.43 peak tok/s via virtual </span><span class="nowrap" data-i18n="heroSummaryNowrap">1-GPU</span><span data-i18n="heroSummarySuffix"> TP=4 on one workstation.</span>
+            <span data-i18n="heroSummaryPrefix">All 15,744 experts in 128 GiB GDDR6 driving full 1M context, &gt;1,050 tok/s lossless prefill, 116.20 / 150.86 tok/s decode, and SmartQueue via virtual </span><span class="nowrap" data-i18n="heroSummaryNowrap">1-GPU</span><span data-i18n="heroSummarySuffix"> TP=4.</span>
           </p>
           <div class="ds-hero-actions">
             <a class="btn-primary" href="#simulator" data-i18n="heroCta">Explore the hardware simulator</a>
@@ -58,7 +58,7 @@
       <div class="container">
         <div class="ds-sim-header">
           <h2 id="simulator-heading" data-i18n="simHeading">Interactive hardware-mapping simulator</h2>
-          <p data-i18n="simIntro">Switch evolution stages, workload paths, and silicon blocks to inspect all 480 Tensix cores and memory buses.</p>
+          <p data-i18n="simIntro">Switch 6 evolution stages (CPU to M12 v4.2 1M), 4 workload flows, and 7 silicon blocks to inspect 480 Tensix cores at 98.2% utilization.</p>
         </div>
 
         <div id="hardware-simulator-root" class="sim-root"></div>
@@ -80,7 +80,7 @@
               src="./assets/chart_deepseek_memory_budget.svg"
               data-svg-en="./assets/chart_deepseek_memory_budget.svg"
               data-svg-ko="./assets/ko/chart_deepseek_memory_budget.svg"
-              alt="Measured memory budget chart showing 748.5B DeepSeek-V4.1-Flash compressed via GSQ-RCO IQ1_M, Zipf residency tiering, Host DDR5 Engram mmap, and 0-VRAM CPU Vision across 128 GiB GDDR6 and 256 GB Host DDR5"
+              alt="Measured memory budget chart showing 748.5B DeepSeek-V4.1-Flash v6.2 compressed via GSQ-RCO IQ1_M, Zipf residency tiering, Host DDR5 Engram mmap, 1M KV with 80 GiB 64-slot pool, and 0-VRAM CPU Vision across 128 GiB GDDR6 and 256 GB Host DDR5"
               width="960"
               height="560"
             >
@@ -92,7 +92,7 @@
 
         <div class="research-block" data-reveal>
           <h3 data-i18n="memTableHeading">Per-chip GDDR6 (BH0..BH3) and Host DDR5 placement ledger</h3>
-          <p data-i18n="memTableIntro">Final M8.2-v3 + Wave 5B allocation keeping all 15,744 routed and drafter experts resident in 128 GiB GDDR6 alongside 256 GB Host DDR5 (249.3 GiB usable).</p>
+          <p data-i18n="memTableIntro">Production v6.2 (M12 v4.2) allocation keeping all 15,744 routed and drafter experts resident in 128 GiB GDDR6 with zero NVMe repack alongside 256 GB Host DDR5 (249.3 GiB usable, 1M context + 80 GiB 64-slot pool).</p>
           <div class="table-scroll">
             <table class="data-table">
               <thead>
@@ -134,8 +134,8 @@
     <section class="editorial-section" id="autopsy" aria-labelledby="autopsy-heading">
       <div class="container">
         <div class="section-header">
-          <h2 id="autopsy-heading" data-i18n="autopsyHeading">Failure autopsy from 0.92 to 153.43 tok/s</h2>
-          <p data-i18n="autopsyIntro">Every dead end and breakthrough from early spin-lock collapse (0.92 tok/s) and the CPU baseline (3.49 tok/s) through PP=4 pipeline bubbles (14.85 tok/s) to virtual 1-GPU TP=4 M8.2-v3 + Wave 5B (116.66 avg / 153.43 peak tok/s).</p>
+          <h2 id="autopsy-heading" data-i18n="autopsyHeading">Failure autopsy from 0.92 tok/s to 1M Zero-PCIe M12 v4.2</h2>
+          <p data-i18n="autopsyIntro">Every dead end and breakthrough from spin-lock collapse (0.92 tok/s) and PP=4 pipeline bubbles (14.85 tok/s) through M8.2-v3 256K to v6.2 M12 v4.2: full 1M context, &gt;1,050 tok/s lossless prefill at 98.2% BH util, and 4-lane SmartQueue preemption.</p>
         </div>
 
         <figure class="visual-figure" data-reveal>
@@ -145,7 +145,7 @@
               src="./assets/chart_deepseek_pp_vs_tp.svg"
               data-svg-en="./assets/chart_deepseek_pp_vs_tp.svg"
               data-svg-ko="./assets/ko/chart_deepseek_pp_vs_tp.svg"
-              alt="Comparison chart contrasting serial PP=4 pipeline bubbles (75% idle, 14.85 tok/s, 1K TTFT 143.09 s) against virtual 1-GPU symmetric TP=4 across 480 Tensix cores (85.10 to 116.66 avg / 153.43 peak tok/s, 1K TTFT 3.59 s)"
+              alt="Comparison chart contrasting serial PP=4 pipeline bubbles (75% idle, 14.85 tok/s, 1K TTFT 143.09 s) against virtual 1-GPU symmetric TP=4 scaling from M7.2 and M8.2-v3 to v6.2 M12 v4.2 Zero-PCIe 1M (116.20 avg / 150.86 peak tok/s, 1K TTFT 2.43 s, 98.2% BH util)"
               width="960"
               height="540"
             >
@@ -175,14 +175,14 @@
         </div>
 
         <div class="research-block" data-reveal>
-          <h3 data-i18n="autopsyLedgerHeading">Four critical failure autopsies</h3>
-          <p data-i18n="autopsyLedgerIntro">Expand any entry to inspect the symptom, hardware or kernel root cause, rejected experiments, and verified fix.</p>
+          <h3 data-i18n="autopsyLedgerHeading">Seven critical failure-to-breakthrough autopsies</h3>
+          <p data-i18n="autopsyLedgerIntro">Expand any entry to inspect the symptom, hardware or kernel root cause, rejected experiments (including Hybrid CLS-v2), and verified fix from v1 through v6.2.</p>
           <div class="story-ledger" id="autopsy-ledger"></div>
         </div>
 
         <div class="research-block" data-reveal>
-          <h3 data-i18n="ctxTableHeading">256K context scaling, slot parking, 0-VRAM vision, and integrity checks</h3>
-          <p data-i18n="ctxTableIntro">Measured 1K to 256K sweep for the production M8.2-v3 / M8d-v2 + Wave 5B build (--experts 6), with 0/480 stack canaries and 28/28 E2E passes.</p>
+          <h3 data-i18n="ctxTableHeading">1M context scaling (Lossless &amp; M11 Fast), real 1M warm, SmartQueue, and 0-VRAM vision</h3>
+          <p data-i18n="ctxTableIntro">Measured 1K to 1M sweep for v6.2 M12 v4.2 (--experts 6, 7/7 Needles PASS), opt-in M11 Fast (3/3 Needles PASS), real 1M warm (129 ms / 599 ms restore), SmartQueue S4a 4-way mix, and 1.80 s 0-VRAM Vision.</p>
           <div class="table-scroll">
             <table class="data-table">
               <thead>
@@ -206,7 +206,7 @@
       <div class="container">
         <div class="section-header">
           <h2 id="kernels-heading" data-i18n="kernelsHeading">Ultra-low-bit quantization, kernels, and industry context</h2>
-          <p data-i18n="kernelsIntro">The math behind GSQ-RCO IQ1_M bit packing, 1.5 MiB L1 on-chip unpacking, native BFP2/BFP4, 256K MLA KV compression, Engram host-RAM lookup, DSpark-3 speculative decoding, and how QB2 compares against industry hardware.</p>
+          <p data-i18n="kernelsIntro">The math behind GSQ-RCO (Gumbel-Softmax Quantization + Riemannian Constrained Optimization), native BFP2/BFP4, M12 v4.2 Zero-PCIe on-chip attention, M10c 73.3 TFLOP/s indexer, 1M MLA+YOCO KV (0.98 GB), SmartQueue preemption, and how QB2 compares across industry hardware.</p>
         </div>
 
         <div class="kernel-grid" id="kernel-grid"></div>
@@ -233,8 +233,8 @@
 
         <div class="ds-cta-band" data-reveal>
           <div class="ds-cta-copy">
-            <h3 data-i18n="ctaHeading">Apache-2.0 bare-metal kernels, overlays, and silicon receipts</h3>
-            <p data-i18n="ctaDesc">The full bh-gsq-tp4 firmware, Strata Wave 5B serving stack, 256K Needle logs, 0/480 canary checks, and 28/28 E2E reproduction receipts are published in the public repository.</p>
+            <h3 data-i18n="ctaHeading">Apache-2.0 bare-metal kernels, SmartQueue, and v6.2 silicon receipts</h3>
+            <p data-i18n="ctaDesc">The full v6.2 M12 v4.2 firmware, SmartQueue 4-lane server, 1M Lossless and M11 Fast Needle logs, 0/480 canary checks, and zero-repack deployment scripts are published in the public repository.</p>
           </div>
           <a class="btn-primary" href="https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2" target="_blank" rel="noopener noreferrer" data-i18n="ctaBtn">Open Hugging Face repository</a>
         </div>
@@ -314,7 +314,7 @@
       }
 
       var currentLang = resolveInitialLang();
-      var autopsyOpenState = [true, false, false, true];
+      var autopsyOpenState = [true, false, false, false, false, false, true];
 
       // 1. Mount interactive hardware-mapping simulator once with bilingual data
       var simRoot = document.getElementById("hardware-simulator-root");
