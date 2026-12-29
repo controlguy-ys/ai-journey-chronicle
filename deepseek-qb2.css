@@ -961,11 +961,34 @@ section[id] {
   .hw-sim-block-nav {
     flex-wrap: wrap;
     overflow-x: visible;
-    gap: 0.125rem 0.25rem;
+    gap: 0.25rem;
   }
 
   .hw-sim-block-nav button,
   .hw-sim-block-btn {
+    min-height: 38px;
     padding: 0.45rem 0.625rem;
+  }
+
+  .hw-sim-tab,
+  .hw-sim-flow,
+  .hw-sim-playback button,
+  .hw-sim-speed {
+    min-height: 40px;
+  }
+
+  .hw-sim-speed-group button,
+  .hw-sim-speed {
+    min-width: 40px;
+  }
+
+  .hw-sim-playback {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ds-cta-band .btn-primary {
+    width: 100%;
+    justify-content: center;
   }
 }
