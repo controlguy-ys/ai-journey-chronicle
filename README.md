@@ -4,6 +4,7 @@ An independent local AI hardware lab archive documenting the progression from si
 
 ## Live Site
 
+- **Unified 4-Model QuietBox 2 Hardware Observatory (EN/KO/JA/ZH · 4-Level Zoom · Math Lab)**: [https://tech.overtimeworks.kr/qb2/](https://tech.overtimeworks.kr/qb2/) (source & receipts: [github.com/controlguy-ys/tt-notes](https://github.com/controlguy-ys/tt-notes))
 - **Main Engineering Chronicle (English default, live EN / KO switcher)**: [https://controlguy-ys.github.io/ai-journey-chronicle/](https://controlguy-ys.github.io/ai-journey-chronicle/)
 - **748.5B DeepSeek on QuietBox 2 Hardware Deep Dive & Interactive Simulator**: [https://controlguy-ys.github.io/ai-journey-chronicle/deepseek-qb2.html](https://controlguy-ys.github.io/ai-journey-chronicle/deepseek-qb2.html)
 
