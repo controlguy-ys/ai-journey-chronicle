@@ -155,7 +155,7 @@ window.CHRONICLE_DATA = {
       hfHeading: "Verified public Hugging Face portfolio",
       hfIntro:
         "Every custom kernel package, container overlay, and surgical LoRA merge in this chronicle is published on Hugging Face under Apache-2.0. Public availability was verified via unauthenticated Hub API queries.",
-      hfProfileTitle: "Public profile: @yunsooJ (8 Apache-2.0 repositories)",
+      hfProfileTitle: "Public profile: @yunsooJ (9 Apache-2.0 repositories)",
       hfProfileBtn: "Open Hugging Face profile",
       hfCardLink: "Model card and evaluation receipts ->",
       hfSimLink: "Hardware simulator and deep dive ->",
@@ -318,7 +318,7 @@ window.CHRONICLE_DATA = {
       hfHeading: "검증된 공개 Hugging Face 포트폴리오",
       hfIntro:
         "이 연대기에서 개발한 최적화 커널, 컨테이너 오버레이, 외과적 LoRA 병합 패키지는 모두 Apache-2.0 라이선스로 Hugging Face에 공개되어 있습니다. 각 저장소는 비인증 Hub API로 공개 상태를 확인했습니다.",
-      hfProfileTitle: "공개 프로필: @yunsooJ (Apache-2.0 공개 저장소 8종)",
+      hfProfileTitle: "공개 프로필: @yunsooJ (Apache-2.0 공개 저장소 9종)",
       hfProfileBtn: "Hugging Face 프로필 열기",
       hfCardLink: "모델 카드 및 평가 영수증 보기 ->",
       hfSimLink: "하드웨어 시뮬레이터 및 심층 해부 ->",
@@ -1349,8 +1349,17 @@ window.CHRONICLE_DATA = {
     profileUrl: "https://huggingface.co/yunsooJ",
     en: {
       summary:
-        "Eight Apache-2.0 repositories verified as public (private: false, gated: false) via unauthenticated Hugging Face Hub API checks. Releases publish optimization overlays, custom Tensix/RISC-V kernels, and container packages without redistributing upstream base weights.",
+        "Nine Apache-2.0 repositories verified as public (private: false, gated: false) via unauthenticated Hugging Face Hub API checks (plus 87 raw silicon receipts across 6 model families on tt-notes). Releases publish optimization overlays, custom Tensix/RISC-V kernels, and container packages without redistributing upstream base weights.",
       repos: [
+        {
+          name: "hy4.1-flash-220b-gsq-rco-qb2",
+          url: "https://huggingface.co/yunsooJ/hy4.1-flash-220b-gsq-rco-qb2",
+          date: "2027-01-01",
+          hardware: "4x Blackhole P300c / bh-hy4 Zero-PCIe TP=4 + 5L DFly2.1",
+          era: "Era 3 Zero-BFP2 (2027)",
+          role:
+            "220B MoE direct BF16 GSQ-RCO (696 BFP8 + 52 BFP4, 0 BFP2, 114.42/115 GiB GDDR6 + 63.5B DDR5 Engram). Matched-32K AIME25 100.0% (30/30), GPQA-Diamond 96.0% (48/50), ARC-C 97.99%, KMMLU-HARD CoT 73.33%, 85.53 avg / 123.83 peak tok/s bit-exact DFly2.1 at 42.01°C peak."
+        },
         {
           name: "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
           url: "https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
@@ -1427,8 +1436,17 @@ window.CHRONICLE_DATA = {
     },
     ko: {
       summary:
-        "비인증 Hugging Face Hub API와 모델 카드 원문으로 공개 접근성(private: false, gated: false)을 확인한 Apache-2.0 저장소 8종입니다. 업스트림 베이스 가중치는 재배포하지 않고 최적화 오버레이, 커스텀 Tensix/RISC-V 커널, 컨테이너 패키지만 공개합니다.",
+        "비인증 Hugging Face Hub API와 모델 카드 원문으로 공개 접근성(private: false, gated: false)을 확인한 Apache-2.0 저장소 9종입니다(tt-notes 6개 모델 계열 · 87개 실리콘 영수증 연동). 업스트림 베이스 가중치는 재배포하지 않고 최적화 오버레이, 커스텀 Tensix/RISC-V 커널, 컨테이너 패키지만 공개합니다.",
       repos: [
+        {
+          name: "hy4.1-flash-220b-gsq-rco-qb2",
+          url: "https://huggingface.co/yunsooJ/hy4.1-flash-220b-gsq-rco-qb2",
+          date: "2027-01-01",
+          hardware: "4x Blackhole P300c / bh-hy4 Zero-PCIe TP=4 + 5L DFly2.1",
+          era: "Era 3 Zero-BFP2 (2027)",
+          role:
+            "220B MoE 원본 BF16 직접 GSQ-RCO (696 BFP8 + 52 BFP4, BFP2 0개, 114.42/115 GiB GDDR6 + 63.5B DDR5 Engram). Matched-32K AIME25 100.0%(30/30), GPQA-Diamond 96.0%(48/50), ARC-C 97.99%, KMMLU-HARD CoT 73.33%, 비트 일치 DFly2.1 85.53/123.83 tok/s(최고 42.01°C)."
+        },
         {
           name: "DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
           url: "https://huggingface.co/yunsooJ/DeepSeek-V4.1-Flash-1214-GSQ-RCO-QB2",
