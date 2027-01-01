@@ -4,7 +4,7 @@ An independent local AI hardware lab archive documenting the progression from si
 
 ## Live Site
 
-- **Unified 6-Model QuietBox 2 Hardware Observatory (7 Interactive Reports · 87 Receipts · EN/KO/JA/ZH)**: [https://tech.overtimeworks.kr/en/qb2/](https://tech.overtimeworks.kr/en/qb2/) (source & receipts: [github.com/controlguy-ys/tt-notes](https://github.com/controlguy-ys/tt-notes))
+- **Unified 6-Model QuietBox 2 Hardware Observatory (3×2 Hub + 6 Deep Reports · 11 EN/KO SVGs · 87 Receipts · EN/KO/JA/ZH)**: [https://tech.overtimeworks.kr/en/qb2/](https://tech.overtimeworks.kr/en/qb2/) · [GSQ-RCO Interactive Visualizers A & B (`minicpm5-gsq-rco`)](https://tech.overtimeworks.kr/en/qb2/minicpm5-gsq-rco) (16-weight Block GSQ Explorer + `<1 ms` 111-group MCKP Knapsack Allocator + KaTeX proofs + live KO/Python collapse tabs; source & commit chain [`9617000`](https://github.com/controlguy-ys/tt-notes/commit/9617000a148605d5847ddd36f3a513b1bc687332) · [`c2348af`](https://github.com/controlguy-ys/tt-notes/commit/c2348af) · [`88dab1f`](https://github.com/controlguy-ys/tt-notes/commit/88dab1f) at [github.com/controlguy-ys/tt-notes](https://github.com/controlguy-ys/tt-notes))
 - **Main Engineering Chronicle (English default, live EN / KO switcher)**: [https://controlguy-ys.github.io/ai-journey-chronicle/](https://controlguy-ys.github.io/ai-journey-chronicle/)
 - **748.5B DeepSeek on QuietBox 2 Hardware Deep Dive & Interactive Simulator**: [https://controlguy-ys.github.io/ai-journey-chronicle/deepseek-qb2.html](https://controlguy-ys.github.io/ai-journey-chronicle/deepseek-qb2.html)
 
